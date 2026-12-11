@@ -106,7 +106,7 @@ const Toast = () => {
 
 	return (
 		<div
-			className="flex items-center w-fit fixed z-50 px-4 py-3 text-xs md:text-base text-white bg-gray-900 border border-white/20 rounded-md shadow-lg shadow-blue-800/40 backdrop-blur-md animate-pop
+			className="toast-notice flex items-center w-fit fixed z-50 px-4 py-3 text-xs md:text-base border rounded-md shadow-lg animate-pop
 			inset-x-4 bottom-12
 			sm:inset-x-auto sm:left-auto sm:right-3 sm:top-[11%] sm:bottom-auto mx-auto sm:mx-0 text-center"
 			role="alert"

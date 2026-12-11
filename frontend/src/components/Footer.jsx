@@ -10,7 +10,7 @@ function Footer() {
 	const dispatch = useDispatch();
 
 	return (
-		<footer className="bg-gray-900 text-gray-300 py-10 mt-10">
+		<footer className="shop-footer">
 			<div className="max-w-7xl mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
 				{/* Brand */}
 				<div className="mb-6 sm:mb-0">

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react"; // homepage
 import { api } from "../api/api";
 import ProductCard from "../components/ProductCard";
 import useCategories from "../hooks/useCategories";
@@ -82,17 +82,18 @@ function PrevArrow({ onClick }) {
 
 export default function Home() {
 	const [products, setProducts] = useState([]);
+	const [showLegacyHome] = useState(false);
 	const { categories } = useCategories();
 	const navigate = useNavigate();
 	const dispatch = useDispatch();
 	const settings = {
-		infinite: true,
-		autoplay: true,
+		infinite: false,
+		autoplay: false,
 		autoplaySpeed: 3500,
 		speed: 700,
 		slidesToShow: 1,
 		slidesToScroll: 1,
-		arrows: true,
+		arrows: false,
 		dots: false,
 		pauseOnHover: false,
 		nextArrow: <NextArrow />,
@@ -114,7 +115,15 @@ export default function Home() {
 	}, []);
 
 	return (
-		<div className="bg-white text-gray-900">
+		<div className="home-page">
+			<section className="home-hero">
+				<div className="home-hero-copy"><div className="eyebrow">Technology, considered</div><h1>Thoughtful tech for your everyday.</h1><p>Discover well-made gear for deep focus, creative work, and the moments in between. A considered edit, chosen to make your setup feel like yours.</p><button className="button-primary" onClick={() => navigate("/products")}>Explore the collection <span aria-hidden="true">↗</span></button><div className="home-index">01 <span /> CURATED FOR YOU</div></div>
+				<div className="home-hero-art"><Slider {...settings} className="home-hero-gallery">{slides.map((slide,idx)=><div key={idx}><img src={slide.img} alt={slide.title} draggable="false"/></div>)}</Slider><div className="home-art-note">Objects for a<br/>more considered setup</div></div>
+			</section>
+			<section className="home-section page-wrap"><div className="section-intro"><div><div className="eyebrow">Browse by interest</div><h2 className="page-heading">Find your corner.</h2></div><p className="page-lede">A thoughtful edit of everyday essentials and enduring favorites.</p></div><div className="category-editorial-grid">{categories.slice(0,3).map((cat,idx)=><button key={cat.id ?? idx} className={`category-editorial category-editorial-${idx+1}`} onClick={()=>{dispatch(setCategory([cat.category]));navigate("/products");}}><img src={cat.products?.[0]?.image} alt={cat.category}/><span className="category-number">0{idx+1} / CATEGORY</span><span className="category-title">{cat.category}</span><span className="category-subtitle">{cat.products?.[0]?.title}</span></button>)}</div></section>
+			<section className="home-section page-wrap"><div className="section-intro"><div><div className="eyebrow">Worth a closer look</div><h2 className="page-heading">Popular right now.</h2></div><button className="button-outline" onClick={()=>navigate("/products")}>View all products ↗</button></div><div className="product-grid">{products.slice(0,4).map(product=><ProductCard key={product.productId} {...product}/>)}</div></section>
+			<section className="brand-strip"><div className="eyebrow">A few names you know</div><div className="brand-list">{[...new Set(products.map(prod=>prod.brand))].slice(0,6).map((brand,idx)=><button key={`${brand}-${idx}`} onClick={()=>{dispatch(setBrand([brand]));navigate("/products");}}>{brand}</button>)}</div></section>
+			{showLegacyHome && <div className="hidden">{/* Retained legacy presentation; never mounted. */}
 			{/* Hero Section */}
 			<section className="mb-5 relative w-full h-full lg:h-[90vh] pb-5 lg-pb-0 bg-white">
 				<Slider {...settings} className="w-full h-full">
@@ -259,6 +268,7 @@ export default function Home() {
 					</button>
 				</div>
 			</section> */}
+			</div>}
 		</div>
 	);
 }

@@ -11,18 +11,7 @@ import {
 } from "../store/features/loading/loadingSlice";
 
 function ProductDetails() {
-	const imagesUrl = [
-		"https://images.unsplash.com/photo-1505751171710-1f6d0ace5a85?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w0NzEyNjZ8MHwxfHNlYXJjaHwxMnx8aGVhZHBob25lfGVufDB8MHx8fDE3MjEzMDM2OTB8MA&ixlib=rb-4.0.3&q=80&w=1080",
-
-		"https://images.unsplash.com/photo-1484704849700-f032a568e944?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w0NzEyNjZ8MHwxfHNlYXJjaHw0fHxoZWFkcGhvbmV8ZW58MHwwfHx8MTcyMTMwMzY5MHww&ixlib=rb-4.0.3&q=80&w=1080",
-
-		"https://images.unsplash.com/photo-1496957961599-e35b69ef5d7c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w0NzEyNjZ8MHwxfHNlYXJjaHw4fHxoZWFkcGhvbmV8ZW58MHwwfHx8MTcyMTMwMzY5MHww&ixlib=rb-4.0.3&q=80&w=1080",
-
-		"https://images.unsplash.com/photo-1528148343865-51218c4a13e6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w0NzEyNjZ8MHwxfHNlYXJjaHwzfHxoZWFkcGhvbmV8ZW58MHwwfHx8MTcyMTMwMzY5MHww&ixlib=rb-4.0.3&q=80&w=1080",
-	];
-
 	const userId = useSelector((state) => state.auth.user?.id);
-	const [selectedImage, setSelectedImage] = useState(imagesUrl[0]);
 	let { productId } = useParams();
 	productId = Number(productId);
 	const [product, setProduct] = useState({});
@@ -66,13 +55,13 @@ function ProductDetails() {
 
 	return (
 		<>
-			<div className="container mx-auto px-4 py-8">
-				<div className="flex flex-wrap -mx-4">
-					<div className="w-full md:w-1/2 px-4 mb-8">
+			<div className="page-wrap product-detail-wrap">
+				<div className="product-detail-grid">
+					<div className="product-detail-visual">
 						<img
 							src={product.image}
 							alt="Product"
-							className="w-full h-96 object-cover rounded-lg shadow-md mb-4"
+							className="product-detail-image"
 							id="mainImage"
 						/>
 						{/* <div className="flex gap-4 py-4 justify-center overflow-x-auto">
@@ -92,10 +81,11 @@ function ProductDetails() {
 						</div> */}
 					</div>
 
-					<div className="w-full md:w-1/2 px-4">
-						<h3 className="text-xl mb-2">{product.title}</h3>
+					<div className="product-detail-info">
+						<div className="eyebrow">{product.brand}</div>
+						<h1 className="page-heading">{product.title}</h1>
 						<div className="mb-4">
-							<span className="text-xl sm:text-3xl font-semibold mr-2 text-gray-900">
+							<span className="product-detail-price">
 								{priceInInr}
 							</span>
 							<span className="text-gray-500 line-through">₹1,99,000</span>
@@ -134,7 +124,7 @@ function ProductDetails() {
 
 						<div className="flex space-x-4 mb-6">
 							<button
-								className="bg-primary flex gap-2 items-center text-white px-6 py-2 rounded-md hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-teal-800 focus:ring-offset-2"
+								className="button-primary"
 								onClick={handleAddToCart}
 							>
 								<svg
@@ -154,7 +144,7 @@ function ProductDetails() {
 								{inCart ? "Go to cart" : "Add to cart"}
 							</button>
 							<button
-								className={`bg-gray-200 flex gap-2 items-center  text-gray-800 px-6 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 ${
+								className={`button-outline ${
 									inWishlist
 										? "bg-primary text-white hover:bg cursor-auto"
 										: "hover:bg-gray-300"

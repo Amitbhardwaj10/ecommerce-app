@@ -1,18 +1,16 @@
 import {
-	HiBars3CenterLeft,
+	HiBars3,
 	HiOutlineUserCircle,
 	HiOutlineShoppingCart,
 	HiMiniChevronDown,
 	HiOutlineHeart,
 	HiOutlineArrowLeft,
-	HiOutlineMagnifyingGlass,
 } from "react-icons/hi2";
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import useCategories from "../hooks/useCategories";
 import userImage from "../assets/user.png";
 import { useDispatch, useSelector } from "react-redux";
-import SearchBar from "./subComponents/SearchBar";
 import Dropdown from "./subComponents/Dropdown";
 import { setCategory } from "../store/features/filters/filterSlice";
 
@@ -25,6 +23,7 @@ function Navbar({ onToggleSidebar, showBackButton, pageTitle }) {
 	const cartItemsQuantity = useSelector((state) => state.cart.cartItems.length);
 	const navigate = useNavigate();
 	const Logo = "TechStore";
+	const BrandMark = () => <svg className="brand-symbol" viewBox="0 0 36 36" aria-hidden="true"><path d="M8 8h8v3h-5v5H8V8Zm20 0v8h-3v-5h-5V8h8ZM8 20h3v5h5v3H8v-8Zm20 0v8h-8v-3h5v-5h3Z" fill="currentColor"/><path d="M13 18h10M18 13v10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/><circle cx="18" cy="18" r="2" fill="currentColor"/></svg>;
 
 	// function to hide dropdown if clicks anywhere
 	useEffect(() => {
@@ -39,89 +38,83 @@ function Navbar({ onToggleSidebar, showBackButton, pageTitle }) {
 
 	return (
 		<>
-			<header className="sticky top-0 z-40 w-full h-16 bg-primary text-[#ffffffde] shadow-sm flex items-center">
-				<nav className="w-full mx-auto px-2 sm:px-4 flex justify-between items-center">
+			<header className="shop-header">
+				<nav className="shop-header-inner">
 					{/* Left: Hamburger, Logo, Nav Links */}
 					<div className="flex items-center min-w-0">
 						{showBackButton ? (
 							<>
 								<button
 									onClick={() => navigate(-1)}
-									className="lg:hidden flex items-center justify-center w-10 h-10 text-white cursor-pointer"
+									className="lg:hidden flex items-center justify-center w-10 h-10 text-[var(--color-ink)] cursor-pointer"
 									aria-label="Go back"
 								>
 									<HiOutlineArrowLeft className="w-6 h-6" />
 								</button>
 
 								{pageTitle && (
-									<h2 className="truncate lg:hidden font-bold sm:text-lg lg:text-xl text-white">
+										<h2 className="nav-page-title truncate lg:hidden font-bold sm:text-lg lg:text-xl">
 										{pageTitle}
 									</h2>
 								)}
 
 								{!pageTitle && (
-									<div
-										className="truncate font-bold sm:text-lg lg:text-xl text-white lg:hidden"
-										onClick={() => navigate("/")}
-									>
-										{Logo}
-									</div>
+									<Link to="/" className="brand-lockup lg:hidden">
+										<span className="brand-mark"><BrandMark /></span>{Logo}
+									</Link>
 								)}
 
 								<div className="hidden lg:flex pl-1 sm:px-3 items-center justify-center min-w-0">
 									<Link
 										to="/"
-										className="truncate font-bold sm:text-lg lg:text-xl text-white"
+									className="brand-lockup"
 									>
-										{Logo}
+										<span className="brand-mark"><BrandMark /></span>{Logo}
 									</Link>
 								</div>
 							</>
 						) : (
 							<>
-								<HiBars3CenterLeft
-									className="menu-icon h-8 w-8 md:h-11 md:w-11 p-1 mr-1 lg:hidden cursor-pointer"
-									onClick={onToggleSidebar}
-									aria-label="Toggle sidebar menu"
-								/>
+								<button type="button" className="menu-icon" onClick={onToggleSidebar} aria-label="Open navigation menu">
+									<HiBars3 aria-hidden="true" />
+								</button>
 								<div className="logo-div md:mr-4 sm:px-3 flex items-center justify-center min-w-0">
 									<Link
 										to="/"
-										className="truncate font-bold sm:text-lg lg:text-xl text-white"
+									className="brand-lockup"
 									>
-										{Logo}
+										<span className="brand-mark"><BrandMark /></span>{Logo}
 									</Link>
 								</div>
 							</>
 						)}
 
 						<div className="items-div min-w-0 flex-1 hidden lg:block">
-							<ul className="flex flex-wrap items-center overflow-x-auto max-w-full">
-								{categories.map((item) => (
-									<NavLink
-										key={item.id}
-										to={`/products`}
-										onClick={() => {
-											dispatch(setCategory([item.name]));
-										}}
-										className="px-2 py-8 whitespace-nowrap hover:text-sky-400"
+							<ul className="header-categories">
+								{categories.map((item) => {
+									const categoryName = item.category || item.name;
+									return <li key={item.id ?? categoryName}><Link
+										to="/products"
+										onClick={() => dispatch(setCategory([categoryName]))}
+										className="whitespace-nowrap"
 									>
-										{item.name}
-									</NavLink>
-								))}
+										{categoryName}
+									</Link></li>;
+								})}
 							</ul>
 						</div>
 					</div>
 
 					{/* Right: Profile, Wishlist, Cart */}
 					<div
-						className="right-div flex mr-4 md:mx-4 gap-x-4 items-center justify-between"
+						className="header-actions"
 						ref={dropdownRef}
 					>
-						<div
-							className="flex gap-1 items-center cursor-pointer relative"
+						<div className="profile-menu-anchor">
+						<button
+							type="button"
+							className="header-action profile-trigger"
 							onClick={() => setShowDropdown(!showDropdown)}
-							tabIndex={0}
 							aria-haspopup="true"
 							aria-expanded={showDropdown}
 							aria-label="User profile menu"
@@ -137,27 +130,16 @@ function Navbar({ onToggleSidebar, showBackButton, pageTitle }) {
 							)}
 							<small>Profile</small>
 							<HiMiniChevronDown className="sm:block hidden h-6 w-6" />
-							{showDropdown && <Dropdown />}
+						</button>
+						{showDropdown && <Dropdown onClose={() => setShowDropdown(false)} />}
 						</div>
 
-						<div
-							className="flex gap-1 items-center cursor-pointer"
-							onClick={() => navigate("/wishlist")}
-							role="button"
-							tabIndex={0}
-							aria-label="Go to wishlist"
-						>
+						<button type="button" className="header-action" onClick={() => navigate("/wishlist")} aria-label="Go to wishlist">
 							<HiOutlineHeart className="h-6 w-6" />
 							<small className="sm:block hidden">Wishlist</small>
-						</div>
+						</button>
 
-						<div
-							className="flex gap-2 items-center cursor-pointer relative"
-							onClick={() => navigate("/checkout/cart")}
-							role="button"
-							tabIndex={0}
-							aria-label="Go to cart"
-						>
+						<button type="button" className="header-action relative" onClick={() => navigate("/checkout/cart")} aria-label="Go to cart">
 							<div className="relative inline-block">
 								<HiOutlineShoppingCart className="h-6 w-6" />
 								{cartItemsQuantity > 0 && (
@@ -170,7 +152,7 @@ function Navbar({ onToggleSidebar, showBackButton, pageTitle }) {
 								)}
 							</div>
 							<span className="sm:block hidden">Cart</span>
-						</div>
+						</button>
 					</div>
 				</nav>
 			</header>

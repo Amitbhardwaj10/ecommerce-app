@@ -61,7 +61,7 @@ function Signup() {
 
 	return (
 		<>
-			<div className="flex min-h-full flex-1 flex-col justify-center px-6 py-12 lg:px-8">
+			<div className="auth-stage">
 				<div className="sm:mx-auto sm:w-full sm:max-w-sm text-center">
 					<Link
 						to={"/"}
@@ -74,7 +74,7 @@ function Signup() {
 					</h2>
 				</div>
 
-				<div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
+				<div className="auth-card mt-8 w-full max-w-md">
 					<form
 						action="/"
 						method="POST"
@@ -155,7 +155,7 @@ function Signup() {
 						<div>
 							<button
 								type="submit"
-								className="flex w-full justify-center rounded-md bg-primary px-3 py-1.5 text-sm/6 font-semibold text-white shadow-xs hover:bg-[#004367] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+								className="button-primary w-full"
 							>
 								Sign Up
 							</button>

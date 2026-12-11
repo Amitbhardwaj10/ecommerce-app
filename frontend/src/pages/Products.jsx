@@ -123,52 +123,34 @@ function Products() {
 	}, [selectedFilters, dispatch, filtersInitialized]);
 
 	return (
-		<>
-			<div className="w-full py-3 md:py-0 flex flex-col md:flex-row border-t gap-x-4 overflow-x-hidden">
-				{/* Filter Sidebar */}
-				<div
-					ref={ref}
-					className="md:w-80 w-full md:border-r z-50 md:z-auto fixed overflow-y-auto inset-0 md:static  hidden md:block overflow-x-hidden"
-				>
-					<FilterSidebar filterOptions={filterOptions} />
-
-					<button
-						className="sticky bottom-0 mt-auto w-full bg-primary text-white py-3 block md:hidden"
-						onClick={() => (ref.current.style.display = "none")}
-					>
-						Apply
-					</button>
+		<div className="page-wrap">
+			<div className="eyebrow">The collection · considered essentials</div>
+			<div className="flex items-end justify-between gap-4 mb-8">
+				<div>
+					<h1 className="page-heading">Gear for the way you work and play.</h1>
+					<p className="page-lede">Thoughtfully selected tech, made to fit into everyday life.</p>
 				</div>
-
-				{/* Products Grid */}
-				<div className="lg:w-full w-full mt-4">
-					<div className="flex items-center justify-between border-b px-3 pb-1">
-						<div>
-							<h2 className="inline-block text-2xl">PRODUCTS</h2>
-							<span className="text-gray-400 text-lg mx-2 font-semibold">
-								({products.length})
-							</span>
-						</div>
-
-						{/* Filter button to Show filters on small screens */}
-						<button
-							className="my-2 py-2 px-2  gap-x-2 flex md:hidden items-center"
-							onClick={() => (ref.current.style.display = "block")}
-						>
-							<HiOutlineAdjustmentsHorizontal className="w-6 h-6 text-gray-600" />
-							<h2 className="text-lg">Filters</h2>
-						</button>
-					</div>
-					<div className="pt-5 pb-16 px-3 pr-5 xl:max-w-7xl border-b">
-						<div className="grid grid-cols-2 gap-x-1 sm:gap-x-4 gap-y-1 sm:gap-y-6 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
-							{products.map((product) => (
-								<ProductCard key={product.productId} {...product} />
-							))}
-						</div>
-					</div>
-				</div>
+				<button className="button-outline md:hidden" onClick={() => (ref.current.style.display = "block")}>
+					<HiOutlineAdjustmentsHorizontal className="w-5 h-5" /> Filters
+				</button>
 			</div>
-		</>
+			<div className="grid md:grid-cols-[235px_minmax(0,1fr)] gap-8 items-start">
+				<aside ref={ref} className="filter-panel hidden md:block overflow-y-auto md:static fixed inset-0 z-50 md:z-auto p-4">
+					<FilterSidebar filterOptions={filterOptions} />
+					<button className="button-primary w-full mt-4 md:hidden" onClick={() => (ref.current.style.display = "none")}>Show {products.length} items</button>
+				</aside>
+				<section className="min-w-0">
+					<div className="flex justify-between items-center border-b border-[var(--color-border)] pb-4 mb-5">
+						<div className="collection-count"><strong>{products.length}</strong> {products.length === 1 ? "item" : "items"}</div>
+						<div className="collection-note">A considered collection</div>
+					</div>
+					<div className="product-grid">
+						{products.map((product) => <ProductCard key={product.productId} {...product} />)}
+					</div>
+					{products.length === 0 && <div className="empty-state"><h2>No products found</h2><p>Try adjusting your filters to discover more from the collection.</p></div>}
+				</section>
+			</div>
+		</div>
 	);
 }
 

@@ -9,29 +9,26 @@ function Wishlist() {
 	const { wishlistItems } = useSelector((state) => state.wishlist);
 
 	return (
-		<div className="mx-auto xl:max-w-7xl px-2 sm:px-5 min-h-screen">
+		<div className="page-wrap min-h-screen">
 			{wishlistItems.length > 0 && (
 				<div>
-					<h2 className="mt-10 inline-block w-fit text-2xl text-neutral-700 font-semibold">
-						My Wishlist
-					</h2>
-					<span className="mx-2 text-lg">{`${wishlistItems.length} ${
+					<div className="eyebrow">Saved for later</div>
+					<h1 className="page-heading">Your wishlist</h1>
+					<span className="page-lede">{`${wishlistItems.length} ${
 						wishlistItems.length > 1 ? "items" : "item"
 					}`}</span>
 				</div>
 			)}
 
-			<div className="grid w-full justify-items-center md:justify-items-start my-11 grid-cols-2 gap-x-1 sm:gap-x-3 gap-y-1 sm:gap-y-6 sm:grid-cols-2 md:grid-cols-3 lg:gap-x-16 xl:grid-cols-4 px-auto">
+			<div className="product-grid my-8">
 				{wishlistItems.map((item) => (
 					<WishlistItem key={item.id} item={item} />
 				))}
 			</div>
 			<div>
 				{wishlistItems.length === 0 && (
-					<div className="text-center">
-						<p className="text-lg md:text-xl text-gray-800 font-semibold">
-							YOUR WISHLIST IS EMPTY
-						</p>
+					<div className="empty-state">
+						<h2>Your wishlist is waiting.</h2>
 						<p className="text-gray-400 text-sm sm:text-base my-5 mx-auto max-w-96 text-balance">
 							Add items that you like to your wishlist. Review them anytime and
 							easily move them to the cart.

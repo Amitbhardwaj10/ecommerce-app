@@ -29,25 +29,19 @@ function Cart() {
 	};
 
 	return (
-		<div
-			className={`min-h-screen flex justify-center bg-gray-100 ${
-				items.length > 0 ? "py-6 md:p-6" : "p-0 h-screen items-center"
-			}`}
-		>
-			<div
-				className={`w-full ${
-					items.length < 1 ? "h-full" : "h-fit max-w-6xl"
-				}  flex flex-col lg:flex-row gap-5`}
-			>
+		<div className="page-wrap">
+			<div className="eyebrow">Your selection</div>
+			<div className="mb-8"><h1 className="page-heading">Shopping bag</h1><p className="page-lede">A few good choices, all in one place.</p></div>
+			<div className="cart-layout">
 				{/* Cart Items */}
 				<div
-					className={`h-full w-full ${
+					className={`cart-list surface-panel h-full w-full ${
 						items.length === 0 && "grid place-items-center"
 					} bg-white shadow rounded-sm p-2 md:px-6 py-3`}
 				>
 					<div>
 						{items.length === 0 ? (
-							<div className="text-center">
+							<div className="empty-state">
 								<img className="w-64 md:w-72 mx-auto" src={cartImage} alt="" />
 								<p className="text-gray-600 text-lg md:text-xl mt-5">
 									Your cart is empty.
@@ -64,7 +58,7 @@ function Cart() {
 
 				{/* Cart Summary */}
 				<div
-					className={`${
+					className={`cart-summary surface-panel ${
 						items.length === 0 && "hidden"
 					} flex flex-col gap-1 md:gap-3 bg-white rounded-sm w-full lg:w-96 mb-16 p-6 max-h-fit`}
 					ref={orderRef}

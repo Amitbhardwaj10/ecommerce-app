@@ -62,12 +62,12 @@ function CartItem({ item }) {
 	};
 
 	return (
-		<div className="flex items-start gap-x-8 py-2 lg:py-3 border-b last:border-b-0 relative">
+		<div className="cart-row relative">
 			<div>
 				<img
 					src={item.image}
 					alt={item.productTitle}
-					className="w-24 md:w-28 h-32 md:h-38 object-cover mix-blend-darken rounded hover:cursor-pointer"
+					className="object-cover hover:cursor-pointer"
 					onClick={() =>
 						navigate(`/products/${item.productId}/product-details`)
 					}

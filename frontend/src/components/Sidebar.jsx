@@ -5,10 +5,8 @@ import {
 	HiOutlineShoppingBag,
 	HiOutlineHeart,
 	HiOutlineClipboardDocumentList,
-	HiOutlineSparkles,
 	HiOutlinePhone,
-	HiChevronDown,
-	HiChevronUp,
+	HiChevronRight,
 } from "react-icons/hi2";
 import { Link, useNavigate } from "react-router-dom";
 import useCategories from "../hooks/useCategories";
@@ -26,10 +24,6 @@ function Sidebar({ isVisible, setIsVisible }) {
 	const dispatch = useDispatch();
 	const navigate = useNavigate();
 
-	// Collapsible state
-	const [categoriesOpen, setCategoriesOpen] = useState(false);
-	const [showAll, setShowAll] = useState(false);
-
 	useEffect(() => {
 		if (isVisible) {
 			document.body.classList.add("overflow-hidden");
@@ -38,169 +32,83 @@ function Sidebar({ isVisible, setIsVisible }) {
 			document.body.classList.remove("overflow-hidden");
 			setTranslate("-translate-x-full");
 		}
+		return () => document.body.classList.remove("overflow-hidden");
 	}, [isVisible]);
 
-	const handleCategoryClick = (category) => {
+	const closeMenu = () => setIsVisible(false);
+	const openCategory = (category) => {
 		dispatch(setCategory([category]));
 		navigate("/products");
-		setIsVisible(false);
+		closeMenu();
 	};
-
-	const displayedCategories = showAll ? categories : categories.slice(0, 5);
+	const openPage = (path) => {
+		navigate(path);
+		closeMenu();
+	};
 
 	return (
 		<>
 			<aside
-				className={`side-bar w-3/4 sm:w-80 text-white bg-gradient-to-b from-gray-900 via-gray-800 to-black h-screen fixed top-0 left-0 shadow-2xl z-50 transition-transform duration-500 overflow-y-auto ${translate} pb-5`}
+				className={`shop-sidebar side-bar fixed inset-y-0 left-0 z-50 flex h-screen w-[min(390px,90vw)] flex-col overflow-y-auto transition-transform duration-300 ${translate}`}
+				aria-label="Store navigation"
+				aria-hidden={!isVisible}
+				inert={!isVisible}
 			>
-				{/* User Section */}
-				{isLoggedIn ? (
-					<div className="flex flex-col gap-2 mb-4 items-start bg-gray-800/70 p-4 rounded-b-xl">
-						<div className="flex items-center gap-3">
-							<img
-								className="w-10 h-10 rounded-full border border-gray-600"
-								src={userImage}
-								alt="avatar"
-							/>
-							<div>
-								<p className="font-semibold">Hi, {user?.username}</p>
-								<p className="text-sm text-gray-400">Welcome back 👋</p>
+				<header className="sidebar-header">
+					<Link to="/" className="sidebar-brand" onClick={closeMenu}>
+						<span className="sidebar-brand-mark">T</span>
+						<span><strong>TechStore</strong><small>Find your next favorite</small></span>
+					</Link>
+					<button type="button" className="sidebar-close" onClick={closeMenu} aria-label="Close navigation menu">
+						<HiXMark aria-hidden="true" />
+					</button>
+				</header>
+
+				<div className="sidebar-scroll-content">
+					{isLoggedIn ? (
+						<div className="sidebar-account">
+							<img src={userImage} alt="" />
+							<div><span className="sidebar-overline">YOUR ACCOUNT</span><strong>Hello, {user?.fullname?.split(" ")[0] || user?.username || "there"}</strong><small>Welcome back to TechStore</small></div>
+						</div>
+					) : (
+						<section className="sidebar-welcome">
+							<div className="sidebar-welcome-icon"><HiOutlineUsers aria-hidden="true" /></div>
+							<div className="sidebar-welcome-copy"><span className="sidebar-overline">WELCOME TO TECHSTORE</span><strong>Your next favorite starts here.</strong></div>
+							<div className="sidebar-auth-actions">
+								<Link to="/auth/login" onClick={closeMenu}>Log in</Link>
+								<Link to="/auth/signup" onClick={closeMenu}>Create account <HiChevronRight aria-hidden="true" /></Link>
 							</div>
-						</div>
-					</div>
-				) : (
-					<div className="auth-box w-full px-4 py-4 mb-5 bg-gray-800/70">
-						<div className="flex gap-2 items-center mb-3">
-							<HiOutlineUsers className="w-6 h-6" />
-							<p className="font-medium">Login or Signup</p>
-						</div>
-
-						<div className="flex flex-col gap-3">
-							<Link to="/auth/signup" onClick={() => setIsVisible(false)}>
-								<button className="text-white w-full bg-blue-800 hover:bg-blue-600 rounded-md px-4 py-2 text-center">
-									Sign up
-								</button>
-							</Link>
-							<Link to="/auth/login" onClick={() => setIsVisible(false)}>
-								<button className="text-black w-full bg-white hover:bg-gray-200 rounded-md px-4 py-2 text-center">
-									Log in
-								</button>
-							</Link>
-						</div>
-					</div>
-				)}
-
-				{/* Categories (Collapsible) */}
-				<div className="categories px-4 mt-3">
-					<button
-						onClick={() => setCategoriesOpen(!categoriesOpen)}
-						className="flex items-center py-3 justify-between w-full text-lg font-semibold mb-2 border-b border-gray-700"
-					>
-						<span>Categories</span>
-						{categoriesOpen ? (
-							<HiChevronUp className="w-4 h-4" />
-						) : (
-							<HiChevronDown className="w-4 h-4" />
-						)}
-					</button>
-
-					{categoriesOpen && (
-						<ul className="flex flex-col gap-y-3 px-3 py-3 border-b border-gray-700">
-							{displayedCategories.map((item) => (
-								<li
-									key={item.id}
-									className="cursor-pointer text-sm hover:text-blue-400 transition"
-									onClick={() => handleCategoryClick(item.category)}
-								>
-									{item.category}
-								</li>
-							))}
-
-							{categories.length > 5 && (
-								<button
-									onClick={() => setShowAll(!showAll)}
-									className="text-sm text-blue-400 hover:underline mt-2 self-start"
-								>
-									{showAll ? "Show Less" : "Show All"}
-								</button>
-							)}
-						</ul>
+						</section>
 					)}
+
+					<nav className="sidebar-nav" aria-label="Shop navigation">
+						<section className="sidebar-section">
+							<div className="sidebar-section-heading"><span className="sidebar-overline">START BROWSING</span><span className="sidebar-section-count">{categories.length} collections</span></div>
+							<h2>Shop by category</h2>
+							<ul className="sidebar-category-list">
+								{categories.map((item) => {
+									const categoryName = item.category || item.name;
+									return <li key={item.id ?? categoryName}><button type="button" onClick={() => openCategory(categoryName)}><span>{categoryName}</span><HiChevronRight aria-hidden="true" /></button></li>;
+								})}
+							</ul>
+						</section>
+
+						<section className="sidebar-section sidebar-shortcuts">
+							<span className="sidebar-overline">YOUR SHORTCUTS</span>
+							<ul>
+								<li><button type="button" onClick={() => openPage("/checkout/cart")}><span className="sidebar-link-icon"><HiOutlineShoppingBag aria-hidden="true" /></span><span className="sidebar-link-label">Your cart</span><span className="sidebar-badge">{cartItems.length}</span></button></li>
+								<li><button type="button" onClick={() => openPage("/wishlist")}><span className="sidebar-link-icon"><HiOutlineHeart aria-hidden="true" /></span><span className="sidebar-link-label">Wishlist</span><span className="sidebar-badge">{wishlistItems.length}</span></button></li>
+								<li><button type="button" onClick={() => openPage("/orders")}><span className="sidebar-link-icon"><HiOutlineClipboardDocumentList aria-hidden="true" /></span><span className="sidebar-link-label">My orders</span><HiChevronRight className="sidebar-link-chevron" aria-hidden="true" /></button></li>
+								<li><button type="button" onClick={() => openPage("/contact")}><span className="sidebar-link-icon"><HiOutlinePhone aria-hidden="true" /></span><span className="sidebar-link-label">Contact us</span><HiChevronRight className="sidebar-link-chevron" aria-hidden="true" /></button></li>
+							</ul>
+						</section>
+					</nav>
 				</div>
 
-				{/* Quick Links */}
-				<div className="menuItems px-4 py-1">
-					<ul className="flex flex-col gap-4 text-base [&>li]:py-3 [&>li]:border-b [&>li]:border-gray-700">
-						<li
-							className="flex items-center gap-3 cursor-pointer hover:text-blue-400 transition"
-							onClick={() => {
-								navigate("/checkout/cart");
-								setIsVisible(false);
-							}}
-						>
-							<HiOutlineShoppingBag className="w-5 h-5" /> Cart{" "}
-							{`(
-							${cartItems.length} )`}
-						</li>
-						<li
-							className="flex items-center gap-3 cursor-pointer hover:text-blue-400 transition"
-							onClick={() => {
-								navigate("/wishlist");
-								setIsVisible(false);
-							}}
-						>
-							<HiOutlineHeart className="w-5 h-5" /> Wishlist{" "}
-							{`(
-							${wishlistItems.length} )`}
-						</li>
-						<li
-							className="flex items-center gap-3 cursor-pointer hover:text-blue-400 transition"
-							onClick={() => {
-								navigate("/orders");
-								setIsVisible(false);
-							}}
-						>
-							<HiOutlineClipboardDocumentList className="w-5 h-5" /> My Orders
-						</li>
-						<li
-							className="flex items-center gap-3 cursor-pointer hover:text-blue-400 transition"
-							onClick={() => {
-								navigate("#");
-								setIsVisible(false);
-							}}
-						>
-							<HiOutlineSparkles className="w-5 h-5" /> Trending
-						</li>
-						<li
-							className="flex items-center gap-3 cursor-pointer hover:text-blue-400 transition"
-							onClick={() => {
-								navigate("/contact");
-								setIsVisible(false);
-							}}
-						>
-							<HiOutlinePhone className="w-5 h-5" /> Contact Us
-						</li>
-					</ul>
-				</div>
-
-				{/* Close Button */}
-				<div className="absolute top-3 right-3">
-					<button
-						onClick={() => setIsVisible(false)}
-						className="w-9 h-9 rounded-full bg-gray-700 hover:bg-gray-600 flex items-center justify-center shadow-lg"
-					>
-						<HiXMark className="h-6 w-6 text-white" />
-					</button>
-				</div>
+				<footer className="sidebar-footer"><span>Thoughtful finds, everyday essentials.</span><Link to="/" onClick={closeMenu}>Back to home <HiChevronRight aria-hidden="true" /></Link></footer>
 			</aside>
 
-			{/* Overlay */}
-			{isVisible && (
-				<div
-					className="overlay h-screen w-full bg-black bg-opacity-70 fixed top-0 left-0 z-40"
-					onClick={() => setIsVisible(false)}
-				></div>
-			)}
+			{isVisible && <button type="button" className="sidebar-overlay" aria-label="Close navigation menu" onClick={closeMenu} />}
 		</>
 	);
 }

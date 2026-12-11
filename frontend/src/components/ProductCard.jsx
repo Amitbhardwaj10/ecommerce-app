@@ -17,37 +17,37 @@ function ProductCard({ productId, title, brand, color, price, image }) {
 		<>
 			<Link
 				key={productId}
-				className="relative transition-shadow bg-white ease-in hover:shadow-lg hover:shadow-neutral-300 rounded-md [&>div>h3]:hover:text-sky-700"
+				className="product-tile"
 			>
-				<div>
+				<div className="product-image-wrap">
 					<img
 						onClick={navigateToProductDetails}
 						alt="image not found"
 						src={image}
-						className="aspect-square w-full rounded-t-lg object-cover object-center group-hover:opacity-75 xl:aspect-[4/3]"
+						className="object-cover object-center"
 					/>
 				</div>
 
-				<div className="p-2">
-					<h2 className="text-slate-800 font-semibold line-clamp-1">{brand}</h2>
+				<div className="product-meta">
+					<div className="product-brand line-clamp-1">{brand}</div>
 
 					<h3
-						className="mb-1 text-xs sm:text-sm line-clamp-1 text-gray-800"
+						className="product-title line-clamp-2"
 						onClick={navigateToProductDetails}
 					>
 						{title}
 					</h3>
 
-					<small className="text-slate-500">{color}</small>
+					<small className="product-color">{color}</small>
 
-					<p className="text-sm md:text-lg font-medium text-gray-900">
+					<p className="product-price">
 						{priceInInr}
 					</p>
 				</div>
 
 				<button
 					onClick={handleToggleWishlist}
-					className="absolute top-2 right-2"
+					className="product-heart"
 				>
 					{inWishlist ? (
 						<HiHeart className="w-4 h-4 text-rose-500" />
