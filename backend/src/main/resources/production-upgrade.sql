@@ -24,3 +24,11 @@ SET @upgrade = IF(EXISTS (
 PREPARE upgrade_stmt FROM @upgrade;
 EXECUTE upgrade_stmt;
 DEALLOCATE PREPARE upgrade_stmt;
+
+CREATE TABLE IF NOT EXISTS refresh_tokens (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    token VARCHAR(1024) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
+    expiry_date TIMESTAMP(6) NOT NULL,
+    user_id BIGINT NOT NULL,
+    CONSTRAINT fk_refresh_token_user FOREIGN KEY (user_id) REFERENCES `user` (id)
+);
