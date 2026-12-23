@@ -10,7 +10,7 @@ import {
 } from "../store/features/filters/filterSlice";
 import AvailabilityFilter from "./subComponents/AvailabilityFilter";
 
-const FilterSidebar = ({ filterOptions }) => {
+const FilterSidebar = ({ filterOptions, onClose }) => {
 	const dispatch = useDispatch();
 	const { categories, brands, colors, minPrice, maxPrice } =
 		filterOptions || {};
@@ -29,17 +29,21 @@ const FilterSidebar = ({ filterOptions }) => {
 	});
 
 	return (
-		<div className="w-full bg-white border-b">
+		<div className="w-full">
 			<div className="flex items-center justify-between py-3 px-5">
 				<h2 className="font-bold text-lg">FILTERS</h2>
-				<button
-					className={`text-blue-600 text-xs font-semibold ${
-						!isFilterActive && "hidden"
-					}`}
-					onClick={() => dispatch(clearFilters())}
-				>
-					CLEAR ALL
-				</button>
+				<div className="filter-header-actions">
+					<button
+						type="button"
+						className={`filter-clear-button ${!isFilterActive ? "hidden" : ""}`}
+						onClick={() => dispatch(clearFilters())}
+					>
+						Clear all
+					</button>
+					<button type="button" className="mobile-filter-close" onClick={onClose} aria-label="Close filters">
+						Done
+					</button>
+				</div>
 			</div>
 
 			<div>

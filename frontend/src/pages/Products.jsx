@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { api } from "../api/api";
 import ProductCard from "../components/ProductCard";
 import { useDispatch, useSelector } from "react-redux";
@@ -20,13 +20,19 @@ import { HiOutlineAdjustmentsHorizontal } from "react-icons/hi2";
 function Products() {
 	const [filterOptions, setFilterOptions] = useState({});
 	const [products, setProducts] = useState([]);
+	const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
 	const dispatch = useDispatch();
 	const selectedFilters = useSelector((state) => state.filters.selected);
 	const [searchParams, setSearchParams] = useSearchParams();
-	const [filtersInitialized, setFiltersInitialized] = useState(false); // NEW
-	const ref = useRef();
-
-	// Only initialize Redux filter state from URL ONCE (on mount)
+	const [filtersInitialized, setFiltersInitialized] = useState(false);
+	useEffect(() => {
+		if (!isMobileFiltersOpen) return undefined;
+		const previousOverflow = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
+		return () => {
+			document.body.style.overflow = previousOverflow;
+		};
+	}, [isMobileFiltersOpen]);
 	useEffect(() => {
 		if (!filtersInitialized) {
 			const categories =
@@ -50,8 +56,6 @@ function Products() {
 			setFiltersInitialized(true);
 		}
 	}, [filtersInitialized, searchParams, dispatch]);
-
-	// Fetch filter options once
 	useEffect(() => {
 		const fetchFilterOptions = async () => {
 			try {
@@ -63,10 +67,8 @@ function Products() {
 		};
 		fetchFilterOptions();
 	}, []);
-
-	// Update URL query params whenever Redux filter state changes
 	useEffect(() => {
-		if (!filtersInitialized) return; // Prevent premature param update
+		if (!filtersInitialized) return;
 		const params = {};
 		if (selectedFilters.categories.length)
 			params.category = selectedFilters.categories.join(",");
@@ -85,10 +87,8 @@ function Products() {
 		}
 		setSearchParams(params, { replace: true });
 	}, [selectedFilters, setSearchParams, filtersInitialized]);
-
-	// Fetch filtered products only when Redux filters change
 	useEffect(() => {
-		if (!filtersInitialized) return; // Don't fetch until filters are set
+		if (!filtersInitialized) return;
 		const fetchFilteredProducts = async () => {
 			const params = {};
 			if (selectedFilters.categories.length)
@@ -124,30 +124,45 @@ function Products() {
 
 	return (
 		<div className="page-wrap">
-			<div className="eyebrow">The collection · considered essentials</div>
+			<div className="eyebrow">Tech gear &amp; accessories</div>
 			<div className="flex items-end justify-between gap-4 mb-8">
 				<div>
 					<h1 className="page-heading">Gear for the way you work and play.</h1>
 					<p className="page-lede">Thoughtfully selected tech, made to fit into everyday life.</p>
 				</div>
-				<button className="button-outline md:hidden" onClick={() => (ref.current.style.display = "block")}>
+				<button className="button-outline md:hidden" aria-expanded={isMobileFiltersOpen} aria-controls="products-filter-panel" onClick={() => setIsMobileFiltersOpen(true)}>
 					<HiOutlineAdjustmentsHorizontal className="w-5 h-5" /> Filters
 				</button>
 			</div>
 			<div className="grid md:grid-cols-[235px_minmax(0,1fr)] gap-8 items-start">
-				<aside ref={ref} className="filter-panel hidden md:block overflow-y-auto md:static fixed inset-0 z-50 md:z-auto p-4">
-					<FilterSidebar filterOptions={filterOptions} />
-					<button className="button-primary w-full mt-4 md:hidden" onClick={() => (ref.current.style.display = "none")}>Show {products.length} items</button>
+				<button type="button" className={`products-filter-backdrop ${isMobileFiltersOpen ? "is-open" : ""}`} aria-label="Close filters" onClick={() => setIsMobileFiltersOpen(false)} />
+				<aside id="products-filter-panel" className={`filter-panel products-filter-panel ${isMobileFiltersOpen ? "is-open" : ""}`} aria-label="Product filters">
+					<FilterSidebar filterOptions={filterOptions} onClose={() => setIsMobileFiltersOpen(false)} />
+					<button className="button-primary products-filter-apply" onClick={() => setIsMobileFiltersOpen(false)}>Show {products.length} {products.length === 1 ? "item" : "items"}</button>
 				</aside>
 				<section className="min-w-0">
 					<div className="flex justify-between items-center border-b border-[var(--color-border)] pb-4 mb-5">
 						<div className="collection-count"><strong>{products.length}</strong> {products.length === 1 ? "item" : "items"}</div>
-						<div className="collection-note">A considered collection</div>
 					</div>
 					<div className="product-grid">
 						{products.map((product) => <ProductCard key={product.productId} {...product} />)}
 					</div>
-					{products.length === 0 && <div className="empty-state"><h2>No products found</h2><p>Try adjusting your filters to discover more from the collection.</p></div>}
+					{products.length === 0 && (
+						<div className="empty-state">
+							<div className="empty-state-art">
+								<svg viewBox="0 0 180 140" role="img" aria-label="Magnifying glass over an empty product box">
+									<rect x="20" y="14" width="140" height="112" rx="28" fill="#f5f5f7" />
+									<path d="M52 49h58v42H52z" fill="#ffffff" stroke="#cfcfd4" strokeWidth="2" />
+									<path d="M52 60h58M81 49v42" fill="none" stroke="#cfcfd4" strokeWidth="2" />
+									<circle cx="111" cy="82" r="19" fill="#f8f6ee" stroke="#111113" strokeWidth="4" />
+									<path d="m125 96 12 12" stroke="#111113" strokeWidth="5" strokeLinecap="round" />
+									<path d="M66 105h30" stroke="#96969e" strokeWidth="3" strokeLinecap="round" />
+								</svg>
+							</div>
+							<h2>No products found</h2>
+							<p>Try clearing a filter or choosing different options.</p>
+						</div>
+					)}
 				</section>
 			</div>
 		</div>

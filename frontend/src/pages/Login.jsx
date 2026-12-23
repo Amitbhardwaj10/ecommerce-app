@@ -4,48 +4,34 @@ import { api } from "../api/api";
 import { useDispatch, useSelector } from "react-redux";
 import { login } from "../store/features/auth/authSlice";
 import { showToast } from "../store/features/toast/toastSlice";
-import {
-	startLoading,
-	stopLoading,
-} from "../store/features/loading/loadingSlice";
+import { startLoading, stopLoading } from "../store/features/loading/loadingSlice";
+import { HiEye, HiEyeSlash } from "react-icons/hi2";
 
 function Login() {
-	const [formData, setFormData] = useState({
-		username: "",
-		password: "",
-	});
-
+	const [formData, setFormData] = useState({ username: "", password: "" });
+	const [showPassword, setShowPassword] = useState(false);
 	const navigate = useNavigate();
 	const dispatch = useDispatch();
 	const isLoggedIn = useSelector((state) => state.auth.isLoggedIn);
 
-	function handleChange(e) {
-		setFormData({
-			...formData,
-			[e.target.name]: e.target.value,
-		});
+	function handleChange(event) {
+		setFormData((current) => ({ ...current, [event.target.name]: event.target.value }));
 	}
 
-	const handleSubmit = async (e) => {
-		e.preventDefault();
+	const handleSubmit = async (event) => {
+		event.preventDefault();
 		dispatch(startLoading());
 		try {
-			const res = await api.post("/auth/login", formData);
-			setFormData({
-				username: "",
-				password: "",
-			});
-
-			const message = res.data.message || "Login successfully!";
-
-			dispatch(showToast({ message, type: "success" }));
-			dispatch(login(res.data.user));
+			const response = await api.post("/auth/login", formData);
+			setFormData({ username: "", password: "" });
+			dispatch(showToast({ message: response.data.message || "Login successful!", type: "success" }));
+			dispatch(login(response.data.user));
 			navigate("/");
-		} catch (err) {
+		} catch (error) {
 			let errorMessage = "Something went wrong. Try again.";
-			if (err.response) {
-				errorMessage = err.response.data.message || err.response.data || "Login failed.";
-			} else if (err.request) {
+			if (error.response) {
+				errorMessage = error.response.data.message || error.response.data || "Login failed.";
+			} else if (error.request) {
 				errorMessage = "No response from server. Try again later.";
 			}
 			dispatch(showToast({ message: errorMessage, type: "error" }));
@@ -55,111 +41,73 @@ function Login() {
 	};
 
 	useEffect(() => {
-		if (isLoggedIn) {
-			navigate("/", { replace: true });
-		}
-	}, [isLoggedIn]);
+		if (isLoggedIn) navigate("/", { replace: true });
+	}, [isLoggedIn, navigate]);
 
 	return (
-		<>
-			<div className="auth-stage">
-				<div className="sm:mx-auto sm:w-full sm:max-w-sm text-center">
-					<Link
-						to={"/"}
-						className="text-2xl text-primary border-black font-bold stylish-line-after stylish-line"
-					>
+		<main className="auth-stage">
+			<div className="auth-shell auth-shell-login">
+				<aside className="auth-promo">
+					<Link to="/" className="auth-brand">
+						<span className="auth-brand-mark" aria-hidden="true">TS</span>
 						TechStore
 					</Link>
-					<h2 className="mt-10 text-2xl/9 font-bold tracking-tight text-gray-900">
-						Sign in to your account
-					</h2>
-				</div>
+					<div className="auth-promo-copy">
+						<span className="auth-promo-kicker">A better setup starts here</span>
+						<h1>Good gear makes room for great work.</h1>
+						<p>Sign in to keep your tech essentials, orders, and wishlist close at hand.</p>
+					</div>
+					<div className="auth-promo-footer"><span /> Tech for your everyday setup</div>
+				</aside>
 
-				<div className="auth-card mt-8 w-full max-w-md">
-					<form
-						action="/"
-						method="POST"
-						className="space-y-6"
-						onSubmit={handleSubmit}
-					>
-						<div>
-							<label
-								htmlFor="username"
-								className="block text-sm/6 font-medium text-gray-900"
-							>
-								Username
-							</label>
-							<div className="mt-2">
-								<input
-									id="username"
-									name="username"
-									type="text"
-									pattern="[A-Za-z0-9@]{3,20}"
-									title="Username can contain letters, numbers, @ and be 3-20 characters long."
-									value={formData.username}
-									onChange={handleChange}
-									required
-									autoComplete="username"
-									className="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 border border-neutral-300 -outline-offset-1 outline-gray-500 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-teal-800 sm:text-sm/6"
-								/>
+				<section className="auth-panel" aria-labelledby="login-heading">
+					<div className="auth-panel-heading">
+						<span className="eyebrow">Welcome back</span>
+						<h2 id="login-heading">Sign in to your account</h2>
+						<p>Enter your details to continue to TechStore.</p>
+					</div>
+					<form className="auth-login-form" onSubmit={handleSubmit}>
+						<div className="auth-field">
+							<label htmlFor="username">Username</label>
+							<input
+								id="username"
+								name="username"
+								type="text"
+								pattern="[A-Za-z0-9@]{3,20}"
+								title="Username can contain letters, numbers, @ and be 3-20 characters long."
+								value={formData.username}
+								onChange={handleChange}
+								required
+								autoComplete="username"
+								placeholder="Enter your username"
+							/>
+						</div>
+						<div className="auth-field">
+							<label htmlFor="password">Password</label>
+							<div className="auth-password-control">
+							<input
+								id="password"
+								name="password"
+								type={showPassword ? "text" : "password"}
+								pattern="[A-Za-z0-9@]{6,20}"
+								title="Password must be 6-20 characters long and may contain letters, numbers, and @."
+								value={formData.password}
+								onChange={handleChange}
+								required
+								autoComplete="current-password"
+								placeholder="Enter your password"
+							/>
+								<button type="button" className="auth-password-toggle" onClick={() => setShowPassword((shown) => !shown)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>
+									{showPassword ? <HiEyeSlash aria-hidden="true" /> : <HiEye aria-hidden="true" />}
+								</button>
 							</div>
 						</div>
-
-						<div>
-							<div className="flex items-center justify-between">
-								<label
-									htmlFor="password"
-									className="block text-sm/6 font-medium text-gray-900"
-								>
-									Password
-								</label>
-								<div className="text-sm">
-									<a
-										href="#"
-										className="font-semibold text-primary hover:text-teal-700"
-									>
-										Forgot password?
-									</a>
-								</div>
-							</div>
-							<div className="mt-2">
-								<input
-									id="password"
-									name="password"
-									type="password"
-									value={formData.password}
-									onChange={handleChange}
-									pattern="[A-Za-z0-9@]{6,20}"
-									title="Password must be 6-20 characters long, and can not contain special character except @ only"
-									required
-									autoComplete="current-password"
-									className="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 border border-neutral-300 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-teal-800 sm:text-sm/6"
-								/>
-							</div>
-						</div>
-
-						<div>
-							<button
-								type="submit"
-								className="button-primary w-full"
-							>
-								Sign in
-							</button>
-						</div>
+						<button type="submit" className="button-primary auth-submit">Sign in</button>
 					</form>
-
-					<p className="mt-10 text-center text-sm/6 text-gray-500">
-						Not a member?{" "}
-						<Link
-							to="/auth/signup"
-							className="font-semibold text-primary hover:text-teal-700"
-						>
-							Sign Up
-						</Link>
-					</p>
-				</div>
+					<p className="auth-signup-prompt">New to TechStore? <Link to="/auth/signup">Create an account</Link></p>
+				</section>
 			</div>
-		</>
+		</main>
 	);
 }
 

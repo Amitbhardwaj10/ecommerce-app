@@ -1,11 +1,11 @@
-import React from "react";
-import { HiXMark } from "react-icons/hi2";
+import { HiArrowRight, HiOutlineShoppingBag, HiXMark } from "react-icons/hi2";
 import { formatCurrencyInr } from "../utils/formatCurrency";
 import { useDispatch, useSelector } from "react-redux";
 import { removeFromWishlist } from "../store/features/wishlist/wishlistSlice";
 import { addToCart } from "../store/features/cart/cartSlice";
 import { useNavigate } from "react-router-dom";
 import { showToast } from "../store/features/toast/toastSlice";
+import { useGearImageFallback } from "../utils/gearImages";
 
 function WishlistItem({ item }) {
 	const dispatch = useDispatch();
@@ -13,61 +13,42 @@ function WishlistItem({ item }) {
 	const userId = useSelector((state) => state.auth.user?.id);
 	const priceInInr = formatCurrencyInr(item.price);
 
-	const navigateToProductDetails = () => {
-		navigate(`/products/${item.productId}/product-details`);
-	};
+	const navigateToProductDetails = () => navigate(`/products/${item.productId}/product-details`);
 
 	const handleRemove = () => {
 		dispatch(removeFromWishlist({ itemId: item.id }))
 			.unwrap()
-			.then((res) => {
-				dispatch(
-					showToast({
-						message: res.message,
-						type: "success",
-					})
-				);
-			})
-			.catch((err) => {
-				dispatch(showToast({ message: err, type: "error" }));
-			});
+			.then((response) => dispatch(showToast({ message: response.message, type: "success" })))
+			.catch((error) => dispatch(showToast({ message: error, type: "error" })));
+	};
+
+	const handleMoveToCart = async () => {
+		try {
+			await dispatch(addToCart({ userId, productId: item.productId })).unwrap();
+			await dispatch(removeFromWishlist({ itemId: item.id })).unwrap();
+		} catch (error) {
+			dispatch(showToast({ message: error, type: "error" }));
+		}
 	};
 
 	return (
-		<>
-			<div className="product-tile cursor-pointer">
-				<HiXMark
-					onClick={handleRemove}
-					className="product-heart"
-				/>
-				<img
-					alt="image not found"
-					src={item.image}
-				className="w-full aspect-square rounded-[15px] object-cover object-center mix-blend-multiply bg-[var(--color-secondary)]"
-					onClick={navigateToProductDetails}
-				/>
-			<div className="product-meta">
-			<h3
-				className="product-title line-clamp-2"
-					onClick={navigateToProductDetails}
-				>
-					{item.productTitle}
-				</h3>
-				<p className="mt-1 text-sm md:text-lg font-medium text-gray-900 px-3">
-					{priceInInr}
-			</p>
-			</div>
-				<button
-					className="button-outline w-full mt-3"
-					onClick={() => {
-						dispatch(addToCart({ userId, productId: item.productId }));
-						dispatch(removeFromWishlist({ itemId: item.id }));
-					}}
-				>
-					MOVE TO CART
+		<article className="wishlist-card surface-panel">
+			<div className="wishlist-card-image-wrap">
+				<button type="button" className="wishlist-remove-button" onClick={handleRemove} aria-label={`Remove ${item.productTitle} from wishlist`}>
+					<HiXMark aria-hidden="true" />
 				</button>
+				<img src={item.image} onError={(event) => useGearImageFallback(event, item.productTitle)} alt={item.productTitle} onClick={navigateToProductDetails} />
 			</div>
-		</>
+			<div className="wishlist-card-content">
+				<button type="button" className="wishlist-card-title" onClick={navigateToProductDetails}>{item.productTitle}</button>
+				<div className="wishlist-card-bottom">
+					<strong>{priceInInr}</strong>
+					<button type="button" className="wishlist-move-button" onClick={handleMoveToCart}>
+						<HiOutlineShoppingBag aria-hidden="true" /><span>Move to cart</span><HiArrowRight className="wishlist-move-arrow" aria-hidden="true" />
+					</button>
+				</div>
+			</div>
+		</article>
 	);
 }
 

@@ -33,8 +33,9 @@ export const addToCart = createAsyncThunk(
 			dispatch(showToast({ message: "Added to cart", type: "success" }));
 			return res.data;
 		} catch (error) {
-			dispatch(showToast({ message: err, type: "error" }));
-			return rejectWithValue(error.response.data);
+			const message = error.response?.data?.message || error.response?.data || "Failed to add item to cart";
+			dispatch(showToast({ message, type: "error" }));
+			return rejectWithValue(message);
 		} finally {
 			dispatch(stopLoading());
 		}
@@ -47,12 +48,9 @@ export const updateCartItemQuantity = createAsyncThunk(
 		dispatch(startLoading());
 		try {
 			await api.put(`/cart/items/${cartItemId}`, { quantity });
-			return { cartItemId, quantity }; // success
+			return { cartItemId, quantity };
 		} catch (err) {
-			// Rollback quantity in Redux state
 			dispatch(quantityChange({ id: cartItemId, quantity: oldQuantity }));
-
-			// Show error toast
 			dispatch(
 				showToast({
 					message: err.response?.data.error || "Failed to update quantity",
@@ -130,7 +128,6 @@ export const cartSlice = createSlice({
 
 		clearCart: (state) => {
 			state.cartItems = [];
-			// state.totalPrice = 0;
 		},
 	},
 });

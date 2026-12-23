@@ -21,11 +21,11 @@ export default function useWishlistToggle(productId) {
 		}
 
 		if (inWishlist) {
-			// find itemId since API needs it
 			const itemId = wishlistItems.find(
 				(item) => item.productId == productId
 			)?.id;
 
+			// The API removes wishlist entries by item ID.
 			if (itemId) {
 				dispatch(removeFromWishlist({ itemId }))
 					.unwrap()

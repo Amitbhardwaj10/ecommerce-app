@@ -1,7 +1,5 @@
 import React from "react";
 import { HiMagnifyingGlass } from "react-icons/hi2";
-
-// take props to put dynamic height and width of search bar
 function SearchBar() {
 	return (
 		<>

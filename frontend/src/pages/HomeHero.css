@@ -1,0 +1,50 @@
+.sound-hero {
+  background:linear-gradient(180deg,transparent 49%,var(--color-canvas) 100%),
+    radial-gradient(ellipse at 78% 40%,#46494d, #1f2225 44%,#08090a 85%);
+  color:white;
+}
+.sound-stage {
+  position:relative; isolation:isolate; max-width:1500px; margin:auto;
+  height:clamp(520px,52vw,780px);
+}
+.sound-copy { position:absolute; top:17%; left:6%; }
+.sound-copy h1 {
+  margin:0; color:white; font:900 min(4.25vw,64px)/1.08 "Arial Black",Arial,sans-serif;
+  letter-spacing:-.062em; text-transform:uppercase; -webkit-text-stroke:.018em;
+}
+.sound-copy h1 span { color:#a6a8a9; }
+.sound-copy p { max-width:34ch; margin:20px 0 30px; color:#e1e3e5; font-size:clamp(14px,1.14vw,17px); line-height:1.5; }
+.sound-copy button,.sound-controls,.sound-controls button {
+  display:flex; align-items:center; justify-content:center; gap:9px;
+}
+.sound-copy button {
+  padding:6px 6px 6px 22px; gap:18px; border:0; border-radius:999px;
+  background:#c6f65d; color:#111113; font-size:14px; font-weight:700;
+  box-shadow:0 5px 16px #0002;
+}
+.sound-copy button > svg {
+  width:36px; height:36px; padding:9px; border-radius:50%;
+  color:#c6f65d; background:#111113;
+}
+.sound-copy button:hover { background:#d6ff85; }
+.sound-copy button:focus-visible { outline:2px solid white; outline-offset:4px; }
+@media(prefers-reduced-motion:no-preference) {
+  .sound-copy button > svg { transition:transform 200ms ease; }
+  .sound-copy button:hover > svg { transform:rotate(45deg); }
+}
+.sound-controls button { width:46px; height:46px; padding:12px; background:white; border-radius:50%; }
+.sound-controls button:hover { background:#d6ff85; color:black; }
+.sound-stage img { position:absolute; z-index:-1; object-fit:contain; }
+.sound-cutout { width:51%; height:81%; top:4%; right:5%; filter:drop-shadow(0 26px 22px #0004); }
+.sound-controls { position:absolute; bottom:17%; right:5%; }
+.sound-controls button { border:1px solid white; color:#161818; font-size:20px; }
+.sound-controls button:first-child:not(:hover) { background:#14171973; color:white; }
+@media(max-width:760px) {
+  .sound-stage { height:clamp(670px,132vw,840px); }
+  .sound-copy { top:6%; }
+  .sound-copy h1 { font-size:min(8.6vw,53px); }
+  .sound-copy p { margin:14px 0 18px; max-width:min(86vw,37ch); }
+  .sound-stage img { top:auto; bottom:4%; width:94%; height:49%; right:3%; }
+  .sound-controls { bottom:6%; gap:5px; }
+  .sound-controls button { width:38px; height:38px; padding:8px; }
+}

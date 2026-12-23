@@ -42,10 +42,7 @@ public class MockDataLoader  {
                 try {
                     List<Product> products = mapper.readValue(inputStream, new com.fasterxml.jackson.core.type.TypeReference<List<Product>>() {
                     });
-
-                    // Now, save each entity to the database
                     for (Product product : products) {
-                        // Check if category and brand already exist to avoid duplicates
                         Category existingCategory = categoryRepository.findByName(product.getCategory().getName()).orElse(null);
                         if (existingCategory == null) {
                             categoryRepository.save(product.getCategory());

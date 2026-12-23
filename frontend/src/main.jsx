@@ -1,3 +1,4 @@
+import { Orders, Contact } from "./pages/CustomerPages.jsx";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import { RouterProvider, createBrowserRouter } from "react-router-dom";
@@ -24,6 +25,8 @@ const router = createBrowserRouter([
 				element: <ProductDetails />,
 			},
 			{ path: "/checkout/cart", element: <Cart /> },
+			{ path: "/orders", element: <Orders /> },
+			{ path: "/contact", element: <Contact /> },
 			{ path: "/wishlist", element: <Wishlist /> },
 			{ path: "/auth/login", element: <Login /> },
 			{ path: "/auth/signup", element: <Signup /> },

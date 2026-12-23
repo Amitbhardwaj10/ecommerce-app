@@ -36,17 +36,20 @@ const PriceRangeFilter = ({ min, max }) => {
 				valueLabelDisplay="auto"
 				sx={{
 					"& .MuiSlider-thumb": {
-						color: "#00546e",
+						color: "var(--color-primary)",
+						border: "2px solid var(--color-surface)",
+						boxShadow: "0 1px 4px rgb(41 45 37 / 20%)",
 					},
 					"& .MuiSlider-track": {
-						color: "#023c5c",
+						color: "var(--color-primary)",
 					},
 					"& .MuiSlider-rail": {
-						color: "lightgray",
+						color: "var(--color-border)",
 					},
+					"& .MuiSlider-valueLabel": { backgroundColor: "var(--color-ink)" },
 				}}
 			/>
-			<div className="mt-2 flex space-x-2 text-sm">
+			<div className="price-range-values mt-2 flex items-center justify-between text-sm">
 				<span>₹{value[0] ? value[0] : min}</span>
 				<span>–</span>
 				<span>₹{value[1] ? value[1] : max}</span>

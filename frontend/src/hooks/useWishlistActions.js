@@ -14,21 +14,23 @@ export default function useWishlistActions(productId) {
 	const handleWishlistClick = () => {
 		if (!isLoggedIn) {
 			navigate("/auth/login");
-			return;
+			return Promise.resolve(false);
 		}
 
-		if (!inWishlist) {
-			dispatch(addToWishlist({ userId, productId }))
+		if (inWishlist) return Promise.resolve(true);
+
+		return dispatch(addToWishlist({ userId, productId }))
 				.unwrap()
 				.then(() => {
 					dispatch(
 						showToast({ message: "Item added to wishlist", type: "success" })
 					);
+					return true;
 				})
 				.catch((err) => {
 					dispatch(showToast({ message: err, type: "error" }));
+					return false;
 				});
-		}
 	};
 
 	return { inWishlist, handleWishlistClick };

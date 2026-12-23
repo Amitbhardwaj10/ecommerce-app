@@ -4,10 +4,10 @@ import {
 	HiOutlineShoppingCart,
 	HiMiniChevronDown,
 	HiOutlineHeart,
-	HiOutlineArrowLeft,
+	HiChevronLeft,
 } from "react-icons/hi2";
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useMatch, useNavigate } from "react-router-dom";
 import useCategories from "../hooks/useCategories";
 import userImage from "../assets/user.png";
 import { useDispatch, useSelector } from "react-redux";
@@ -22,10 +22,22 @@ function Navbar({ onToggleSidebar, showBackButton, pageTitle }) {
 	const isLoggedIn = useSelector((state) => state.auth.isLoggedIn);
 	const cartItemsQuantity = useSelector((state) => state.cart.cartItems.length);
 	const navigate = useNavigate();
+	const { pathname } = useLocation();
+	const isProductDetail = useMatch("/products/:productId/product-details");
 	const Logo = "TechStore";
-	const BrandMark = () => <svg className="brand-symbol" viewBox="0 0 36 36" aria-hidden="true"><path d="M8 8h8v3h-5v5H8V8Zm20 0v8h-3v-5h-5V8h8ZM8 20h3v5h5v3H8v-8Zm20 0v8h-8v-3h5v-5h3Z" fill="currentColor"/><path d="M13 18h10M18 13v10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/><circle cx="18" cy="18" r="2" fill="currentColor"/></svg>;
 
-	// function to hide dropdown if clicks anywhere
+	const handleBack = () => {
+		if (window.history.state?.idx > 0) {
+			navigate(-1);
+			return;
+		}
+		navigate(isProductDetail ? "/products" : "/", { replace: true });
+	};
+
+	const openPage = (path) => {
+		if (pathname !== path) navigate(path);
+	};
+
 	useEffect(() => {
 		function handleClickOutside(event) {
 			if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -40,16 +52,16 @@ function Navbar({ onToggleSidebar, showBackButton, pageTitle }) {
 		<>
 			<header className="shop-header">
 				<nav className="shop-header-inner">
-					{/* Left: Hamburger, Logo, Nav Links */}
+
 					<div className="flex items-center min-w-0">
 						{showBackButton ? (
 							<>
 								<button
-									onClick={() => navigate(-1)}
-									className="lg:hidden flex items-center justify-center w-10 h-10 text-[var(--color-ink)] cursor-pointer"
+									type="button" onClick={handleBack}
+									className="header-back-button lg:hidden flex shrink-0 items-center justify-center w-11 h-11 text-[var(--color-ink)] cursor-pointer"
 									aria-label="Go back"
 								>
-									<HiOutlineArrowLeft className="w-6 h-6" />
+									<HiChevronLeft aria-hidden="true" />
 								</button>
 
 								{pageTitle && (
@@ -59,8 +71,9 @@ function Navbar({ onToggleSidebar, showBackButton, pageTitle }) {
 								)}
 
 								{!pageTitle && (
-									<Link to="/" className="brand-lockup lg:hidden">
-										<span className="brand-mark"><BrandMark /></span>{Logo}
+									<Link to="/" className="brand-lockup lg:hidden" aria-label={Logo}>
+										<span className="brand-mark" aria-hidden="true">TS</span>
+										<span className="max-[359px]:hidden">{Logo}</span>
 									</Link>
 								)}
 
@@ -69,7 +82,7 @@ function Navbar({ onToggleSidebar, showBackButton, pageTitle }) {
 										to="/"
 									className="brand-lockup"
 									>
-										<span className="brand-mark"><BrandMark /></span>{Logo}
+										<span className="brand-mark" aria-hidden="true">TS</span>{Logo}
 									</Link>
 								</div>
 							</>
@@ -83,7 +96,7 @@ function Navbar({ onToggleSidebar, showBackButton, pageTitle }) {
 										to="/"
 									className="brand-lockup"
 									>
-										<span className="brand-mark"><BrandMark /></span>{Logo}
+										<span className="brand-mark" aria-hidden="true">TS</span>{Logo}
 									</Link>
 								</div>
 							</>
@@ -105,7 +118,7 @@ function Navbar({ onToggleSidebar, showBackButton, pageTitle }) {
 						</div>
 					</div>
 
-					{/* Right: Profile, Wishlist, Cart */}
+
 					<div
 						className="header-actions"
 						ref={dropdownRef}
@@ -113,7 +126,7 @@ function Navbar({ onToggleSidebar, showBackButton, pageTitle }) {
 						<div className="profile-menu-anchor">
 						<button
 							type="button"
-							className="header-action profile-trigger"
+							className={`header-action profile-trigger ${showDropdown ? "is-open" : ""}`}
 							onClick={() => setShowDropdown(!showDropdown)}
 							aria-haspopup="true"
 							aria-expanded={showDropdown}
@@ -121,37 +134,37 @@ function Navbar({ onToggleSidebar, showBackButton, pageTitle }) {
 						>
 							{isLoggedIn ? (
 								<img
-									className="w-6 h-6 rounded-full object-cover"
+									className="w-5 h-5 rounded-full object-cover ring-1 ring-[var(--color-border)]"
 									src={userImage}
 									alt="avatar"
 								/>
 							) : (
-								<HiOutlineUserCircle className="h-6 w-6" />
+								<HiOutlineUserCircle className="header-action-icon" aria-hidden="true" />
 							)}
-							<small>Profile</small>
-							<HiMiniChevronDown className="sm:block hidden h-6 w-6" />
+							<span className="header-action-label">Profile</span>
+							<HiMiniChevronDown
+								className={`header-action-chevron sm:block hidden transition-transform duration-200 ${showDropdown ? "rotate-180" : ""}`}
+								aria-hidden="true"
+							/>
 						</button>
 						{showDropdown && <Dropdown onClose={() => setShowDropdown(false)} />}
 						</div>
 
-						<button type="button" className="header-action" onClick={() => navigate("/wishlist")} aria-label="Go to wishlist">
-							<HiOutlineHeart className="h-6 w-6" />
-							<small className="sm:block hidden">Wishlist</small>
+						<button type="button" className="header-action" onClick={() => openPage("/wishlist")} aria-label="Go to wishlist">
+							<HiOutlineHeart className="header-action-icon" aria-hidden="true" />
+							<span className="header-action-label sm:inline hidden">Wishlist</span>
 						</button>
 
-						<button type="button" className="header-action relative" onClick={() => navigate("/checkout/cart")} aria-label="Go to cart">
-							<div className="relative inline-block">
-								<HiOutlineShoppingCart className="h-6 w-6" />
+						<button type="button" className="header-action" onClick={() => openPage("/checkout/cart")} aria-label="Go to cart">
+							<div className="relative inline-flex items-center justify-center">
+								<HiOutlineShoppingCart className="header-action-icon" aria-hidden="true" />
 								{cartItemsQuantity > 0 && (
-									<span
-										className="absolute w-[18px] h-[18px] top-0.5 right-0.5 text-center text-[11px] leading-[18px] font-bold text-primary bg-white rounded-full border border-primary"
-										style={{ transform: "translate(50%,-50%)" }}
-									>
+									<span className="header-count">
 										{cartItemsQuantity}
 									</span>
 								)}
 							</div>
-							<span className="sm:block hidden">Cart</span>
+							<span className="header-action-label sm:inline hidden">Cart</span>
 						</button>
 					</div>
 				</nav>

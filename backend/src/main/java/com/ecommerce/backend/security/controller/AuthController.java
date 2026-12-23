@@ -76,8 +76,6 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("missing refresh token!");
 
         LoginResponse result = refreshTokenService.generateAccessTokenAndRotateRefreshToken(refreshTokenFromCookie);
-
-        // Update the cookie
         ResponseCookie cookie = ResponseCookie.from("refresh_token", result.getRefresh_token())
                 .httpOnly(true)
                 .secure(true)
@@ -86,9 +84,17 @@ public class AuthController {
                 .sameSite("Strict")
                 .build();
 
+        ResponseCookie accessCookie = ResponseCookie.from("access_token", result.getAccess_token())
+                .httpOnly(true)
+                .secure(true)
+                .path("/")
+                .maxAge(15L * 60)
+                .sameSite("Strict")
+                .build();
+
 
         return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .header(HttpHeaders.SET_COOKIE, cookie.toString(), accessCookie.toString())
                 .body(
                         LoginResponse.builder()
                                 .access_token(result.getAccess_token())

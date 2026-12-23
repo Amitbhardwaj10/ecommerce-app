@@ -66,8 +66,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     }
                 }
             } catch (Exception e) {
-                // Token is invalid or expired, continue without authentication
-                // This allows login endpoint to work even with expired token in cookie
+                // Ignore invalid cookies and continue without authentication.
             }
         }
         filterChain.doFilter(request, response);

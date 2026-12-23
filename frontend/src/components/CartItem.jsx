@@ -1,16 +1,12 @@
+import { useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { HiOutlineHeart } from "react-icons/hi2";
-import { HiTrash } from "react-icons/hi2";
+import { HiHeart, HiTrash, HiOutlineHeart, HiOutlineTrash, HiMinus, HiPlus } from "react-icons/hi2";
 import { formatCurrencyInr } from "../utils/formatCurrency";
 import { useDispatch, useSelector } from "react-redux";
-import {
-	quantityChange,
-	removeFromCart,
-	updateCartItemQuantity,
-} from "../store/features/cart/cartSlice";
-import { useRef } from "react";
+import { quantityChange, removeFromCart, updateCartItemQuantity } from "../store/features/cart/cartSlice";
 import useWishlistActions from "../hooks/useWishlistActions";
 import { showToast } from "../store/features/toast/toastSlice";
+import { useGearImageFallback } from "../utils/gearImages";
 
 function CartItem({ item }) {
 	const navigate = useNavigate();
@@ -19,125 +15,59 @@ function CartItem({ item }) {
 	const { handleWishlistClick } = useWishlistActions(item.productId);
 	const inrPrice = formatCurrencyInr(item.price * item.quantity);
 
-	// Debounce function
-	function debounce(func, delay) {
+	const debouncedUpdate = useRef((() => {
 		let timeoutId;
-
-		return function (...args) {
-			const context = this;
-			clearTimeout(timeoutId); // Clear any existing timer
-
+		return (cartItemId, quantity, oldQuantity) => {
+			clearTimeout(timeoutId);
 			timeoutId = setTimeout(() => {
-				func.apply(context, args); // Execute the function after the delay
-			}, delay);
+				dispatch(updateCartItemQuantity({ cartItemId, quantity, oldQuantity }));
+			}, 500);
 		};
-	}
+	})()).current;
 
-	const debouncedUpdate = useRef(
-		debounce((cartItemId, quantity, oldQuantity) => {
-			dispatch(updateCartItemQuantity({ cartItemId, quantity, oldQuantity }));
-		}, 500)
-	).current;
-
-	const handleQuantityChange = (cartItemId, newQuantity) => {
-		const oldQuantity = items.find((it) => it.id === cartItemId)?.quantity;
-		dispatch(quantityChange({ id: cartItemId, quantity: newQuantity }));
-		debouncedUpdate(cartItemId, newQuantity, oldQuantity);
+	const handleQuantityChange = (newQuantity) => {
+		const oldQuantity = items.find((current) => current.id === item.id)?.quantity;
+		dispatch(quantityChange({ id: item.id, quantity: newQuantity }));
+		debouncedUpdate(item.id, newQuantity, oldQuantity);
 	};
 
-	const handleRemove = (cartItemId) => {
-		dispatch(removeFromCart({ cartItemId }))
+	const handleRemove = () => {
+		dispatch(removeFromCart({ cartItemId: item.id }))
 			.unwrap()
-			.then((res) => {
-				dispatch(showToast({ message: res.message, type: "success" }));
-			})
-			.catch((err) => {
-				dispatch(showToast({ message: err, type: "error" }));
-			});
+			.then((response) => dispatch(showToast({ message: response.message, type: "success" })))
+			.catch((error) => dispatch(showToast({ message: error, type: "error" })));
 	};
 
-	const handleMoveToWishlist = (cartItemId) => {
-		handleWishlistClick();
-		dispatch(removeFromCart({ cartItemId }));
+	const handleMoveToWishlist = () => {
+		handleWishlistClick().then((saved) => {
+			if (saved) dispatch(removeFromCart({ cartItemId: item.id }));
+		});
 	};
+	const openProduct = () => navigate(`/products/${item.productId}/product-details`);
 
 	return (
-		<div className="cart-row relative">
-			<div>
-				<img
-					src={item.image}
-					alt={item.productTitle}
-					className="object-cover hover:cursor-pointer"
-					onClick={() =>
-						navigate(`/products/${item.productId}/product-details`)
-					}
-				/>
-			</div>
-
-			<div className="flex flex-col text-xs sm:text-base">
-				<h4
-					className="line-clamp-2 mb-1 hover:cursor-pointer hover:text-sky-700 w-full max-w-xl"
-					onClick={() =>
-						navigate(`/products/${item.productId}/product-details`)
-					}
-				>
-					{item.productTitle}
-				</h4>
-
-				<span
-					className={`${
-						item.stockStatus ? "text-green-700" : "text-red-700"
-					} text-sm`}
-				>
-					{item.stockStatus ? "In Stock" : "Out of stock"}
+		<article className="basket-row">
+			<button type="button" className="cart-item-image-button" onClick={openProduct} aria-label={`View ${item.productTitle}`}>
+				<img src={item.image} onError={(event) => useGearImageFallback(event, item.productTitle)} alt={item.productTitle} />
+			</button>
+			<div className="basket-info">
+				<button type="button" className="cart-item-title" onClick={openProduct}>{item.productTitle}</button>
+				<span className={`cart-stock-status ${item.stockStatus ? "is-in-stock" : "is-out-of-stock"}`}>
+					<span aria-hidden="true" />{item.stockStatus ? "In stock" : "Out of stock"}
 				</span>
-
-				<span className="font-semibold text-sm md:text-lg text-gray-800">
-					{inrPrice}
-				</span>
-
-				<div className="flex flex-col md:flex-row md:items-center mt-3 gap-2">
-					<div>
-						<button
-							className={`text-lg px-2 rounded bg-gray-200 ${
-								item.quantity > 1 && "bg-secondary text-white"
-							}`}
-							onClick={() =>
-								handleQuantityChange(item.id, Math.max(1, item.quantity - 1))
-							}
-						>
-							-
-						</button>
-						<span className="w-8 mx-2 text-center font-medium">
-							{item.quantity}
-						</span>
-						<button
-							className="text-lg px-2 rounded bg-[var(--primary-color)] text-white"
-							onClick={() => handleQuantityChange(item.id, item.quantity + 1)}
-						>
-							+
-						</button>
-					</div>
-					<div className="flex gap-2 text-xs md:text-sm">
-						<button
-							className="flex items-center gap-1 hover:text-sky-700"
-							onClick={() => handleMoveToWishlist(item.id)}
-						>
-							<HiOutlineHeart className="w-4" />
-							<span>Add to Wishlist</span>
-						</button>
-
-						<button
-							className="flex items-center gap-1 text-gray-700 hover:text-red-700"
-							onClick={() => handleRemove(item.id)}
-						>
-							<HiTrash className="w-4" />
-							<span>Delete</span>
-						</button>
-					</div>
-				</div>
+				{item.quantity > 1 && <span className="unit-cost">{formatCurrencyInr(item.price)} each</span>}
 			</div>
-		</div>
+			<strong className="line-total">{inrPrice}</strong>
+			<div className="cart-item-actions">
+				<button type="button" onClick={handleMoveToWishlist} aria-label={`Save ${item.productTitle} for later`} title="Save for later"><HiOutlineHeart aria-hidden="true" /><HiHeart aria-hidden="true" /></button>
+				<button type="button" className="cart-remove-button" onClick={handleRemove} aria-label={`Remove ${item.productTitle} from cart`} title="Remove"><HiOutlineTrash aria-hidden="true" /><HiTrash aria-hidden="true" /></button>
+			</div>
+			<div className="quantity-control" role="group" aria-label={`Quantity for ${item.productTitle}`}>
+				<button type="button" aria-label="Decrease quantity" disabled={item.quantity <= 1} onClick={() => handleQuantityChange(Math.max(1, item.quantity - 1))}><HiMinus aria-hidden="true" /></button>
+				<span aria-live="polite">{item.quantity}</span>
+				<button type="button" aria-label="Increase quantity" onClick={() => handleQuantityChange(item.quantity + 1)}><HiPlus aria-hidden="true" /></button>
+			</div>
+		</article>
 	);
 }
 

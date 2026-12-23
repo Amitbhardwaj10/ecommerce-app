@@ -1,38 +1,43 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { HiArrowLeft, HiHeart, HiOutlineHeart, HiOutlineShoppingCart } from "react-icons/hi2";
 import { api } from "../api/api";
 import { formatCurrencyInr } from "../utils/formatCurrency";
 import { useDispatch, useSelector } from "react-redux";
 import { addToCart } from "../store/features/cart/cartSlice";
 import useWishlistActions from "../hooks/useWishlistActions";
-import {
-	startLoading,
-	stopLoading,
-} from "../store/features/loading/loadingSlice";
+import { startLoading, stopLoading } from "../store/features/loading/loadingSlice";
+import { useGearImageFallback } from "../utils/gearImages";
 
 function ProductDetails() {
-	const userId = useSelector((state) => state.auth.user?.id);
-	let { productId } = useParams();
-	productId = Number(productId);
+	const { productId: productIdParam } = useParams();
+	const productId = Number(productIdParam);
 	const [product, setProduct] = useState({});
 	const navigate = useNavigate();
 	const dispatch = useDispatch();
+	const userId = useSelector((state) => state.auth.user?.id);
 	const { isLoggedIn } = useSelector((state) => state.auth);
 	const cartItems = useSelector((state) => state.cart.cartItems);
 	const { inWishlist, handleWishlistClick } = useWishlistActions(productId);
 	const inCart = cartItems.some((item) => item.productId == productId);
+	const categoryName = product.category?.category || product.category?.name || (typeof product.category === "string" ? product.category : "");
 
-	const getProdcutByProductId = async () => {
-		dispatch(startLoading());
-		try {
-			const res = await api.get(`/products/${productId}`);
-			setProduct(res.data);
-		} catch (error) {
-			console.log("while fetching the product By id: ", error);
-		} finally {
-			dispatch(stopLoading());
-		}
-	};
+	useEffect(() => {
+		const fetchProduct = async () => {
+			dispatch(startLoading());
+			try {
+				const response = await api.get(`/products/${productId}`);
+				setProduct(response.data || {});
+			} catch (error) {
+				console.error("Error fetching product details:", error);
+				setProduct({});
+			} finally {
+				dispatch(stopLoading());
+			}
+		};
+
+		fetchProduct();
+	}, [productId, dispatch]);
 
 	function handleAddToCart() {
 		if (!isLoggedIn) {
@@ -47,145 +52,69 @@ function ProductDetails() {
 		}
 	}
 
-	useEffect(() => {
-		getProdcutByProductId();
-	}, [productId]);
-
 	const priceInInr = formatCurrencyInr(product.price);
 
 	return (
-		<>
-			<div className="page-wrap product-detail-wrap">
-				<div className="product-detail-grid">
-					<div className="product-detail-visual">
-						<img
-							src={product.image}
-							alt="Product"
-							className="product-detail-image"
-							id="mainImage"
-						/>
-						{/* <div className="flex gap-4 py-4 justify-center overflow-x-auto">
-							{imagesUrl.map((url, index) => (
-								<img
-									key={index}
-									src={url}
-									alt="image not found!"
-									className={`size-16 sm:size-20 object-cover rounded-md cursor-pointer transition duration-300 ${
-										selectedImage === url
-											? "opacity-100"
-											: "opacity-60 hover:opacity-100"
-									}`}
-									onClick={() => setSelectedImage(url)}
-								/>
-							))}
-						</div> */}
-					</div>
-
-					<div className="product-detail-info">
-						<div className="eyebrow">{product.brand}</div>
-						<h1 className="page-heading">{product.title}</h1>
-						<div className="mb-4">
-							<span className="product-detail-price">
-								{priceInInr}
-							</span>
-							<span className="text-gray-500 line-through">₹1,99,000</span>
-						</div>
-
-						<div>
-							<h3 className="text-lg text-gray-800 font-semibold mb-2">
-								Description:
-							</h3>
-							<p className="text-gray-700">{product.description}</p>
-						</div>
-
-						<div className="my-2 flex items-center gap-x-3">
-							<h3 className="text-lg text-gray-800 font-semibold">
-								Availability:{" "}
-							</h3>
-							<p
-								className={`${
-									product.inStock ? "text-green-700" : "text-red-700"
-								}`}
-							>
-								{product.inStock ? "In Stock" : "Out Of Stock"}
-							</p>
-						</div>
-
-						<div className="flex gap-x-3 items-center mb-5">
-							<h3 className="text-lg text-gray-800 font-semibold">Color:</h3>
-
-							<span>{product.color}</span>
-							{/* <div className="flex space-x-2">
-								<button className="w-8 h-8 bg-black rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-black"></button>
-								<button className="w-8 h-8 bg-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"></button>
-								<button className="w-8 h-8 bg-blue-500 rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"></button>
-							</div> */}
-						</div>
-
-						<div className="flex space-x-4 mb-6">
-							<button
-								className="button-primary"
-								onClick={handleAddToCart}
-							>
-								<svg
-									xmlns="http://www.w3.org/2000/svg"
-									fill="none"
-									viewBox="0 0 24 24"
-									strokeWidth="1.5"
-									stroke="currentColor"
-									className="size-6"
-								>
-									<path
-										strokeLinecap="round"
-										strokeLinejoin="round"
-										d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"
-									/>
-								</svg>
-								{inCart ? "Go to cart" : "Add to cart"}
-							</button>
-							<button
-								className={`button-outline ${
-									inWishlist
-										? "bg-primary text-white hover:bg cursor-auto"
-										: "hover:bg-gray-300"
-								}`}
-								onClick={handleWishlistClick}
-							>
-								<svg
-									xmlns="http://www.w3.org/2000/svg"
-									fill="none"
-									viewBox="0 0 24 24"
-									strokeWidth="1.5"
-									stroke="currentColor"
-									className={`size-6 ${
-										inWishlist && "fill-rose-600 text-rose-600"
-									}`}
-								>
-									<path
-										strokeLinecap="round"
-										strokeLinejoin="round"
-										d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"
-									/>
-								</svg>
-								{inWishlist ? "Wishlisted" : "Wishlist"}
-							</button>
-						</div>
-
-						<div>
-							<h3 className="text-lg text-gray-800 font-semibold mb-2">
-								Key Features:
-							</h3>
-							<ul className="list-disc list-inside text-gray-700">
-								<li>Industry-leading noise cancellation</li>
-								<li>30-hour battery life</li>
-								<li>Touch sensor controls</li>
-								<li>Speak-to-chat technology</li>
-							</ul>
-						</div>
-					</div>
+		<main className="page-wrap product-detail-wrap">
+			<button type="button" className="product-detail-back" onClick={() => navigate("/products")}>
+				<HiArrowLeft aria-hidden="true" /> Back to products
+			</button>
+			<div className="product-detail-grid">
+				<div className="product-detail-visual">
+					<img
+						src={product.image}
+						onError={(event) => useGearImageFallback(event, `${categoryName} ${product.title || ""}`)}
+						alt={product.title || "Product image"}
+						className="product-detail-image"
+					/>
 				</div>
+
+				<section className="product-detail-info" aria-label="Product information">
+					{product.brand && <div className="eyebrow product-detail-brand">{product.brand}</div>}
+					<h1 className="page-heading">{product.title}</h1>
+					<div className="product-detail-price-row">
+						<span className="product-detail-price">{priceInInr}</span>
+					</div>
+
+					<div className="product-detail-description">
+						<h2>Description</h2>
+						<p>{product.description || "Details for this product are not available yet."}</p>
+					</div>
+
+					<dl className="product-detail-specs">
+						<div>
+							<dt>Availability</dt>
+							<dd className={`product-stock-status ${product.inStock ? "is-in-stock" : "is-out-of-stock"}`}>
+								{product.inStock ? "In stock" : "Out of stock"}
+							</dd>
+						</div>
+						{product.color && <div><dt>Color</dt><dd>{product.color}</dd></div>}
+						{categoryName && <div><dt>Category</dt><dd>{categoryName}</dd></div>}
+					</dl>
+
+					<div className="product-detail-actions">
+						<button
+							type="button"
+							className="button-primary product-detail-cart-button"
+							onClick={handleAddToCart}
+							disabled={!product.inStock}
+						>
+							<HiOutlineShoppingCart aria-hidden="true" />
+							{!product.inStock ? "Out of stock" : inCart ? "Go to cart" : "Add to cart"}
+						</button>
+						<button
+							type="button"
+							className={`button-outline product-detail-wishlist ${inWishlist ? "is-active" : ""}`}
+							onClick={handleWishlistClick}
+							aria-pressed={inWishlist}
+						>
+							{inWishlist ? <HiHeart aria-hidden="true" /> : <HiOutlineHeart aria-hidden="true" />}
+							{inWishlist ? "Wishlisted" : "Wishlist"}
+						</button>
+					</div>
+				</section>
 			</div>
-		</>
+		</main>
 	);
 }
 

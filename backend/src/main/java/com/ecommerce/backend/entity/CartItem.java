@@ -15,8 +15,6 @@ public class CartItem {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    // primitive int because quantity should always exist
     private int quantity;
 
     @ManyToOne

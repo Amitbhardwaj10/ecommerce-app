@@ -1,8 +1,9 @@
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { HiHeart } from "react-icons/hi2";
+import { HiHeart, HiOutlineHeart } from "react-icons/hi2";
 import { formatCurrencyInr } from "../utils/formatCurrency";
 import useWishlistToggle from "../hooks/useWishlistToggle";
+import { useGearImageFallback } from "../utils/gearImages";
 
 function ProductCard({ productId, title, brand, color, price, image }) {
 	const priceInInr = formatCurrencyInr(price);
@@ -24,6 +25,7 @@ function ProductCard({ productId, title, brand, color, price, image }) {
 						onClick={navigateToProductDetails}
 						alt="image not found"
 						src={image}
+						onError={(event) => useGearImageFallback(event, `${brand} ${title}`)}
 						className="object-cover object-center"
 					/>
 				</div>
@@ -46,14 +48,14 @@ function ProductCard({ productId, title, brand, color, price, image }) {
 				</div>
 
 				<button
+					type="button"
 					onClick={handleToggleWishlist}
 					className="product-heart"
+					aria-label={inWishlist ? `Remove ${title} from wishlist` : `Add ${title} to wishlist`}
+					aria-pressed={inWishlist}
 				>
-					{inWishlist ? (
-						<HiHeart className="w-4 h-4 text-rose-500" />
-					) : (
-						<HiHeart className="w-4 h-4 hover:text-rose-500 text-gray-300" />
-					)}
+					<HiOutlineHeart className="product-heart-outline w-[16px] h-[16px]" />
+					<HiHeart className="product-heart-filled w-[16px] h-[16px]" aria-hidden="true" />
 				</button>
 			</Link>
 		</>

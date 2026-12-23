@@ -1,6 +1,6 @@
 import React from "react";
 import useCategories from "../hooks/useCategories";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { setCategory } from "../store/features/filters/filterSlice";
 
@@ -11,91 +11,99 @@ function Footer() {
 
 	return (
 		<footer className="shop-footer">
-			<div className="max-w-7xl mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-				{/* Brand */}
-				<div className="mb-6 sm:mb-0">
-					<h2 className="text-xl sm:text-2xl font-bold text-white mb-4">
+			<div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+				<div>
+					<h2 className="text-xl sm:text-2xl font-bold mb-2.5">
 						TechStore
 					</h2>
-					<p className="text-sm sm:text-base">
+					<p className="text-xs leading-relaxed">
 						Your one-stop shop for peripherals, computer components, and the
 						latest gadgets.
 					</p>
 				</div>
 
-				{/* Dynamic Categories */}
+
 				<div>
-					<h3 className="text-lg sm:text-xl font-semibold text-white mb-4">
+					<h3 className="text-xs sm:text-sm font-semibold mb-2.5">
 						Categories
 					</h3>
-					<ul className="space-y-2 text-sm sm:text-base">
-						{categories?.map((cat, idx) => (
-							<li key={idx}>
-								<button
-									className="hover:text-white transition text-left w-full"
-									onClick={() => {
-										dispatch(setCategory([cat.category]));
-										navigate("/products");
-									}}
-								>
-									{cat.category}
-								</button>
-							</li>
-						))}
+					<ul className="text-xs">
+						{categories?.slice(0, 5).map((cat, idx) => {
+							const categoryName = cat.category || cat.name;
+							if (!categoryName) return null;
+							return (
+								<li key={cat.id ?? categoryName ?? idx}>
+									<button
+										type="button"
+										className="footer-category-link text-left w-full"
+										onClick={() => {
+											dispatch(setCategory([categoryName]));
+											navigate("/products");
+										}}
+									>
+										{categoryName}
+									</button>
+								</li>
+							);
+						})}
 					</ul>
 				</div>
 
-				{/* Support */}
+
 				<div>
-					<h3 className="text-lg sm:text-xl font-semibold text-white mb-4">
+					<h3 className="text-xs sm:text-sm font-semibold mb-2.5">
 						Support
 					</h3>
-					<ul className="space-y-2 text-sm sm:text-base">
+					<ul className="text-xs">
 						<li>
-							<a href="#" className="hover:text-white transition">
+							<a href="#" className="hover:text-[var(--color-primary-hover)] transition-colors">
 								Help Center
 							</a>
 						</li>
 						<li>
-							<a href="#" className="hover:text-white transition">
+							<a href="#" className="hover:text-[var(--color-primary-hover)] transition-colors">
 								Warranty
 							</a>
 						</li>
 						<li>
-							<a href="#" className="hover:text-white transition">
+							<a href="#" className="hover:text-[var(--color-primary-hover)] transition-colors">
 								Returns
 							</a>
 						</li>
 						<li>
-							<a href="#" className="hover:text-white transition">
+							<a href="#" className="hover:text-[var(--color-primary-hover)] transition-colors">
 								Shipping Info
 							</a>
 						</li>
 						<li>
-							<a href="#" className="hover:text-white transition">
-								Contact Us
-							</a>
+							<Link to="/orders">My Orders</Link>
+						</li>
+						<li>
+							<Link to="/contact">Contact Us</Link>
 						</li>
 					</ul>
 				</div>
 
-				{/* Social */}
+
 				<div>
-					<h3 className="text-lg sm:text-xl font-semibold text-white mb-4">
+					<h3 className="text-xs sm:text-sm font-semibold mb-2.5">
 						Follow Us
 					</h3>
-					<div className="flex space-x-4 text-sm sm:text-base">
+					<div className="flex space-x-4 text-xs">
 						<a
 							href="https://www.linkedin.com/in/amitbhardwaj0/"
 							target="_blank"
-							className="hover:text-white transition"
+							rel="noopener noreferrer"
+							className="hover:text-[var(--color-primary-hover)] transition-colors"
 						>
 							LinkedIn
 						</a>
 						<a
 							href="https://x.com/Amit_bhardwaj0"
 							target="_blank"
-							className="hover:text-white transition"
+							rel="noopener noreferrer"
+							className="hover:text-[var(--color-primary-hover)] transition-colors"
 						>
 							Twitter
 						</a>
@@ -103,8 +111,8 @@ function Footer() {
 				</div>
 			</div>
 
-			{/* Bottom bar */}
-			<div className="mt-10 border-t border-gray-700 pt-6 text-center text-sm sm:text-base text-gray-500">
+
+			<div className="mt-5 border-t pt-3.5 text-center text-[11px]">
 				© {new Date().getFullYear()} TechStore. All rights reserved.
 			</div>
 		</footer>

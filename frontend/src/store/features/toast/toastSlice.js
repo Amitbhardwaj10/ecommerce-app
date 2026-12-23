@@ -4,6 +4,7 @@ const initialState = {
 	message: "",
 	type: "default",
 	show: false,
+	id: 0,
 };
 
 export const toastSlice = createSlice({
@@ -12,6 +13,7 @@ export const toastSlice = createSlice({
 	reducers: {
 		showToast: (state, action) => {
 			if (action.payload.message) {
+				state.id += 1;
 				state.show = true;
 				state.message = action.payload.message;
 				state.type = action.payload.type || "default";

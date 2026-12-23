@@ -18,6 +18,8 @@ function Layout() {
 	];
 
 	const pageTitles = {
+		"/orders": "My Orders",
+		"/contact": "Contact Us",
 		"/wishlist": "Wishlist",
 		"/checkout/cart": "My Cart",
 		"/checkout/payment": "Payment",

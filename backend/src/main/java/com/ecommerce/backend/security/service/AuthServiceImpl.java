@@ -65,12 +65,9 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public void logout(String refreshJwt) {
-        // If refresh token exists → delete session
         if (refreshJwt != null) {
             refreshTokenRepository.findByToken(refreshJwt).ifPresent(refreshTokenRepository::delete);
         }
-
-        // Clear Security Context
         SecurityContextHolder.clearContext();
     }
 }

@@ -50,29 +50,17 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
     public LoginResponse generateAccessTokenAndRotateRefreshToken(String refreshTokenFromCookie) {
 
         RefreshToken refreshToken = refreshTokenRepository.findByToken(refreshTokenFromCookie).orElseThrow(() -> new RuntimeException("Invalid refresh token"));
-
-        // check expiry from DB
         if (refreshToken.getExpiryDate().isBefore(Instant.now())) {
             refreshTokenRepository.delete(refreshToken);
             throw new RuntimeException("Refresh token expired");
         }
-
-        // validate JWT integrity (signature + expiration claim)
         if (!jwtService.isRefreshTokenValid(refreshTokenFromCookie)) {
             refreshTokenRepository.delete(refreshToken);
             throw new RuntimeException("Invalid refresh token");
         }
-
-        // get user
         var user = refreshToken.getUser();
-
-        // Delete old refresh token from db
         refreshTokenRepository.delete(refreshToken);
-
-        // Generate new refresh token
         String newRefreshToken = jwtService.generateRefreshToken(user);
-
-        // save into the database
         RefreshToken newToken = RefreshToken.builder()
                 .token(newRefreshToken)
                 .user(user)
@@ -80,11 +68,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
                 .build();
 
         refreshTokenRepository.save(newToken);
-
-        // generate new access token
        String newAccessToken =  jwtService.generateAccessToken(user);
-
-       // Return both tokens
         return LoginResponse.builder()
                 .access_token(newAccessToken)
                 .refresh_token(newRefreshToken)
