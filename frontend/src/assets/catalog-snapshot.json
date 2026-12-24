@@ -1,0 +1,594 @@
+{
+  "products": [
+    {
+      "productId": 1,
+      "title": "Apple iMac 24-inch M3, 8GB RAM, 256GB SSD",
+      "description": "All-in-one desktop featuring a 24-inch 4.5K Retina display, Apple M3 chip, 1080p FaceTime HD camera, and color-matched aluminum stand.",
+      "price": 134900,
+      "image": "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=800&h=600&fit=crop",
+      "inStock": true,
+      "quantity": 8,
+      "brand": "Apple",
+      "color": "Silver",
+      "categoryName": "Desktops"
+    },
+    {
+      "productId": 2,
+      "title": "Apple MacBook Pro 14-inch M1 Pro, 16GB RAM, 512GB SSD",
+      "description": "Pro-grade laptop with a 14.2-inch Liquid Retina XDR display, 120Hz ProMotion refresh rate, MagSafe 3 charging, and studio-quality mics.",
+      "price": 179900,
+      "image": "https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/1.webp",
+      "inStock": true,
+      "quantity": 10,
+      "brand": "Apple",
+      "color": "Space Grey",
+      "categoryName": "Laptops"
+    },
+    {
+      "productId": 3,
+      "title": "ASUS ZenBook Pro Duo 15 OLED, Core i7, 16GB RAM",
+      "description": "Dual-display creator laptop pairing a 4K OLED main touchscreen with a tilting ScreenPad Plus secondary display for multitasking workflows.",
+      "price": 189990,
+      "image": "https://cdn.dummyjson.com/product-images/laptops/asus-zenbook-pro-dual-screen-laptop/1.webp",
+      "inStock": true,
+      "quantity": 6,
+      "brand": "ASUS",
+      "color": "Blue",
+      "categoryName": "Laptops"
+    },
+    {
+      "productId": 4,
+      "title": "Dell XPS 13 9300 Ultrabook, 16GB RAM, 512GB SSD",
+      "description": "Precision CNC-machined aluminum ultrabook with a virtually borderless 13.4-inch InfinityEdge display and carbon-fiber palm rest.",
+      "price": 109990,
+      "image": "https://cdn.dummyjson.com/product-images/laptops/new-dell-xps-13-9300-laptop/1.webp",
+      "inStock": true,
+      "quantity": 12,
+      "brand": "Dell",
+      "color": "Silver",
+      "categoryName": "Laptops"
+    },
+    {
+      "productId": 5,
+      "title": "Huawei MateBook X Pro 13.9-inch, 16GB RAM, 512GB SSD",
+      "description": "Ultra-slim 3K FullView touchscreen notebook with recessed privacy camera, quad speakers, and all-day battery life.",
+      "price": 119990,
+      "image": "https://cdn.dummyjson.com/product-images/laptops/huawei-matebook-x-pro/1.webp",
+      "inStock": false,
+      "quantity": 0,
+      "brand": "Huawei",
+      "color": "Space Grey",
+      "categoryName": "Laptops"
+    },
+    {
+      "productId": 6,
+      "title": "Lenovo Yoga 920 2-in-1 Convertible, 16GB RAM, 512GB SSD",
+      "description": "Versatile 13.9-inch 360-degree watchband-hinge convertible laptop with Active Pen support and Dolby Atmos audio.",
+      "price": 84990,
+      "image": "https://cdn.dummyjson.com/product-images/laptops/lenovo-yoga-920/1.webp",
+      "inStock": true,
+      "quantity": 14,
+      "brand": "Lenovo",
+      "color": "Grey",
+      "categoryName": "Laptops"
+    },
+    {
+      "productId": 7,
+      "title": "Apple AirPods Max Wireless Over-Ear Headphones",
+      "description": "High-fidelity wireless headphones engineered with custom dynamic drivers, pro-level Active Noise Cancellation, and memory-foam ear cushions.",
+      "price": 59900,
+      "image": "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods-max-silver/1.webp",
+      "inStock": true,
+      "quantity": 15,
+      "brand": "Apple",
+      "color": "Silver",
+      "categoryName": "Headphones"
+    },
+    {
+      "productId": 8,
+      "title": "Beats Studio3 Wireless Noise Cancelling Headphones",
+      "description": "Over-ear Bluetooth headphones with Pure Adaptive Noise Cancelling, real-time audio calibration, and up to 22 hours of battery life.",
+      "price": 24900,
+      "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800",
+      "inStock": true,
+      "quantity": 20,
+      "brand": "Beats",
+      "color": "Black",
+      "categoryName": "Headphones"
+    },
+    {
+      "productId": 9,
+      "title": "Beats Flex Wireless Magnetic Earphones",
+      "description": "All-day wireless neckband earphones with magnetic auto-play/pause earbuds, Apple W1 chip, and USB-C fast fuel charging.",
+      "price": 5900,
+      "image": "https://cdn.dummyjson.com/product-images/mobile-accessories/beats-flex-wireless-earphones/1.webp",
+      "inStock": true,
+      "quantity": 28,
+      "brand": "Beats",
+      "color": "Yellow",
+      "categoryName": "Headphones"
+    },
+    {
+      "productId": 10,
+      "title": "Apple AirPods (3rd Generation) with MagSafe Case",
+      "description": "Contoured wireless earbuds featuring Personalized Spatial Audio with dynamic head tracking, Adaptive EQ, and sweat resistance.",
+      "price": 18900,
+      "image": "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods/1.webp",
+      "inStock": true,
+      "quantity": 32,
+      "brand": "Apple",
+      "color": "White",
+      "categoryName": "Earbuds"
+    },
+    {
+      "productId": 11,
+      "title": "Nothing Ear (a) True Wireless ANC Earbuds",
+      "description": "Compact true wireless earbuds offering up to 45dB smart noise cancellation, 11mm custom dynamic drivers, and dual-device pairing.",
+      "price": 7999,
+      "image": "https://images.unsplash.com/photo-1606220588913-b3aacb4d2f46?w=800",
+      "inStock": true,
+      "quantity": 24,
+      "brand": "Nothing",
+      "color": "Black",
+      "categoryName": "Earbuds"
+    },
+    {
+      "productId": 12,
+      "title": "Edifier R1280T Powered Bookshelf Speakers (Pair)",
+      "description": "42W RMS studio-grade bookshelf monitors with 4-inch bass drivers, silk dome tweeters, dual RCA inputs, and walnut wood finish.",
+      "price": 11499,
+      "image": "https://images.unsplash.com/photo-1545454675-3531b543be5d?w=800",
+      "inStock": true,
+      "quantity": 18,
+      "brand": "Edifier",
+      "color": "Black",
+      "categoryName": "Speakers"
+    },
+    {
+      "productId": 13,
+      "title": "Apple HomePod mini Smart Speaker",
+      "description": "Compact 360-degree acoustic smart speaker with computational audio, Siri voice control, Thread border router, and stereo pairing.",
+      "price": 10900,
+      "image": "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-homepod-mini-cosmic-grey/1.webp",
+      "inStock": true,
+      "quantity": 21,
+      "brand": "Apple",
+      "color": "Space Grey",
+      "categoryName": "Speakers"
+    },
+    {
+      "productId": 14,
+      "title": "Amazon Echo Plus (2nd Gen) Smart Speaker",
+      "description": "Voice-controlled smart speaker powered by Dolby audio processing with a built-in Zigbee smart home hub and temperature sensor.",
+      "price": 9999,
+      "image": "https://cdn.dummyjson.com/product-images/mobile-accessories/amazon-echo-plus/thumbnail.webp",
+      "inStock": true,
+      "quantity": 16,
+      "brand": "Amazon",
+      "color": "Black",
+      "categoryName": "Speakers"
+    },
+    {
+      "productId": 15,
+      "title": "Apple Magic Keyboard (Wireless, Rechargeable)",
+      "description": "Low-profile wireless scissor-switch keyboard with an anodized aluminum enclosure, stable key travel, and multi-month battery life.",
+      "price": 9500,
+      "image": "https://images.unsplash.com/photo-1511467687858-23d96c32e4ae?w=800",
+      "inStock": true,
+      "quantity": 25,
+      "brand": "Apple",
+      "color": "Silver",
+      "categoryName": "Accessories"
+    },
+    {
+      "productId": 16,
+      "title": "Logitech M720 Triathlon Multi-Device Wireless Mouse",
+      "description": "Sculpted ergonomic wireless mouse with hyper-fast scroll wheel, 8 programmable buttons, and Easy-Switch across 3 devices.",
+      "price": 4495,
+      "image": "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=800",
+      "inStock": true,
+      "quantity": 40,
+      "brand": "Logitech",
+      "color": "Graphite",
+      "categoryName": "Accessories"
+    },
+    {
+      "productId": 17,
+      "title": "Apple MagSafe Battery Pack",
+      "description": "Snap-on magnetic wireless battery pack engineered for effortless on-the-go charging with automatic alignment and status integration.",
+      "price": 10900,
+      "image": "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-magsafe-battery-pack/1.webp",
+      "inStock": false,
+      "quantity": 0,
+      "brand": "Apple",
+      "color": "White",
+      "categoryName": "Accessories"
+    },
+    {
+      "productId": 18,
+      "title": "Apple 20W USB-C Power Adapter with Lightning Cable",
+      "description": "Compact fast-charging USB-C wall adapter and braided power cable delivering rapid charging for smartphones and tablets.",
+      "price": 1900,
+      "image": "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-iphone-charger/1.webp",
+      "inStock": true,
+      "quantity": 55,
+      "brand": "Apple",
+      "color": "White",
+      "categoryName": "Accessories"
+    },
+    {
+      "productId": 19,
+      "title": "Apple iPhone 13 Pro, 128GB (Sierra Blue)",
+      "description": "6.1-inch Super Retina XDR display with ProMotion 120Hz, A15 Bionic chip, ProRAW triple-camera system, and Ceramic Shield front.",
+      "price": 69900,
+      "image": "https://cdn.dummyjson.com/product-images/smartphones/iphone-13-pro/1.webp",
+      "inStock": true,
+      "quantity": 18,
+      "brand": "Apple",
+      "color": "Blue",
+      "categoryName": "Smartphones"
+    },
+    {
+      "productId": 20,
+      "title": "Samsung Galaxy S10, 128GB (Prism White)",
+      "description": "6.1-inch Dynamic AMOLED Infinity-O display, triple rear camera array with ultra-wide lens, and ultrasonic in-display fingerprint sensor.",
+      "price": 39999,
+      "image": "https://cdn.dummyjson.com/product-images/smartphones/samsung-galaxy-s10/1.webp",
+      "inStock": true,
+      "quantity": 14,
+      "brand": "Samsung",
+      "color": "White",
+      "categoryName": "Smartphones"
+    },
+    {
+      "productId": 21,
+      "title": "Apple iPad Pro 12.9-inch Wi-Fi, 256GB",
+      "description": "Edge-to-edge Liquid Retina XDR tablet built for studio illustration, 4K video editing, and desktop-class multitasking with Apple Pencil support.",
+      "price": 99900,
+      "image": "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=800",
+      "inStock": true,
+      "quantity": 9,
+      "brand": "Apple",
+      "color": "Space Grey",
+      "categoryName": "Tablets"
+    },
+    {
+      "productId": 22,
+      "title": "Apple iPad mini (6th Gen), 64GB Wi-Fi",
+      "description": "Pocket-sized 8.3-inch Liquid Retina tablet powered by the A15 Bionic chip with USB-C connectivity and Center Stage front camera.",
+      "price": 46900,
+      "image": "https://cdn.dummyjson.com/product-images/tablets/ipad-mini-2021-starlight/1.webp",
+      "inStock": true,
+      "quantity": 17,
+      "brand": "Apple",
+      "color": "Silver",
+      "categoryName": "Tablets"
+    },
+    {
+      "productId": 23,
+      "title": "Samsung Galaxy Tab S8+ 12.4-inch, 128GB with S Pen",
+      "description": "120Hz Super AMOLED flagship Android tablet bundled with a low-latency S Pen, quad AKG speakers, and 10,090mAh battery.",
+      "price": 64999,
+      "image": "https://cdn.dummyjson.com/product-images/tablets/samsung-galaxy-tab-s8-plus-grey/1.webp",
+      "inStock": true,
+      "quantity": 11,
+      "brand": "Samsung",
+      "color": "Graphite",
+      "categoryName": "Tablets"
+    },
+    {
+      "productId": 24,
+      "title": "NVIDIA GeForce RTX Founders Edition Graphics Card",
+      "description": "Precision-machined die-cast aluminum GPU featuring dual axial cooling fans, real-time hardware ray tracing, and GDDR6 memory.",
+      "price": 54990,
+      "image": "https://images.unsplash.com/photo-1591488320449-011701bb6704?w=800",
+      "inStock": true,
+      "quantity": 7,
+      "brand": "NVIDIA",
+      "color": "Silver",
+      "categoryName": "Computer Components"
+    },
+    {
+      "productId": 25,
+      "title": "Thermaltake Tempered Glass RGB Gaming Desktop Build",
+      "description": "Pre-configured mid-tower performance PC with liquid CPU cooling, addressable RGB intake fans, and panoramic tempered glass side panel.",
+      "price": 124990,
+      "image": "https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=800",
+      "inStock": true,
+      "quantity": 5,
+      "brand": "Thermaltake",
+      "color": "Black",
+      "categoryName": "Computer Components"
+    },
+    {
+      "productId": 26,
+      "title": "Seagate BarraCuda 2TB 3.5-inch SATA Internal HDD",
+      "description": "Reliable 7200 RPM desktop hard drive with 256MB cache and SATA 6Gb/s interface for workstation storage and game libraries.",
+      "price": 5499,
+      "image": "https://images.unsplash.com/photo-1531492746076-161ca9bcad58?w=800",
+      "inStock": true,
+      "quantity": 30,
+      "brand": "Seagate",
+      "color": "Silver",
+      "categoryName": "Computer Components"
+    },
+    {
+      "productId": 27,
+      "title": "Sony Alpha a7 III Full-Frame Mirrorless Camera",
+      "description": "24.2MP back-illuminated Exmor R CMOS sensor, 693-point phase-detection autofocus, 5-axis in-body stabilization, and 4K HDR video.",
+      "price": 144990,
+      "image": "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=800",
+      "inStock": true,
+      "quantity": 8,
+      "brand": "Sony",
+      "color": "Black",
+      "categoryName": "Cameras"
+    },
+    {
+      "productId": 28,
+      "title": "Apple Watch Series 4 GPS, 44mm Gold Aluminum",
+      "description": "Large edge-to-edge OLED Retina smartwatch featuring optical heart sensor, fall detection, swimproof design, and activity rings.",
+      "price": 29900,
+      "image": "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-watch-series-4-gold/1.webp",
+      "inStock": true,
+      "quantity": 13,
+      "brand": "Apple",
+      "color": "Gold",
+      "categoryName": "Wearables"
+    }
+  ],
+  "categories": [
+    {
+      "id": 1,
+      "name": "Desktops",
+      "slug": "desktops"
+    },
+    {
+      "id": 2,
+      "name": "Laptops",
+      "slug": "laptops"
+    },
+    {
+      "id": 3,
+      "name": "Headphones",
+      "slug": "headphones"
+    },
+    {
+      "id": 4,
+      "name": "Earbuds",
+      "slug": "earbuds"
+    },
+    {
+      "id": 5,
+      "name": "Speakers",
+      "slug": "speakers"
+    },
+    {
+      "id": 6,
+      "name": "Accessories",
+      "slug": "accessories"
+    },
+    {
+      "id": 7,
+      "name": "Smartphones",
+      "slug": "smartphones"
+    },
+    {
+      "id": 8,
+      "name": "Tablets",
+      "slug": "tablets"
+    },
+    {
+      "id": 9,
+      "name": "Computer Components",
+      "slug": "computer-components"
+    },
+    {
+      "id": 10,
+      "name": "Cameras",
+      "slug": "cameras"
+    },
+    {
+      "id": 11,
+      "name": "Wearables",
+      "slug": "wearables"
+    }
+  ],
+  "filters": {
+    "categories": [
+      {
+        "label": "Earbuds",
+        "value": 4,
+        "count": 2
+      },
+      {
+        "label": "Smartphones",
+        "value": 7,
+        "count": 2
+      },
+      {
+        "label": "Headphones",
+        "value": 3,
+        "count": 3
+      },
+      {
+        "label": "Accessories",
+        "value": 6,
+        "count": 4
+      },
+      {
+        "label": "Tablets",
+        "value": 8,
+        "count": 3
+      },
+      {
+        "label": "Laptops",
+        "value": 2,
+        "count": 5
+      },
+      {
+        "label": "Computer Components",
+        "value": 9,
+        "count": 3
+      },
+      {
+        "label": "Cameras",
+        "value": 10,
+        "count": 1
+      },
+      {
+        "label": "Wearables",
+        "value": 11,
+        "count": 1
+      },
+      {
+        "label": "Speakers",
+        "value": 5,
+        "count": 3
+      },
+      {
+        "label": "Desktops",
+        "value": 1,
+        "count": 1
+      }
+    ],
+    "brands": [
+      {
+        "label": "Nothing",
+        "value": 7,
+        "count": 1
+      },
+      {
+        "label": "Thermaltake",
+        "value": 13,
+        "count": 1
+      },
+      {
+        "label": "Seagate",
+        "value": 14,
+        "count": 1
+      },
+      {
+        "label": "Amazon",
+        "value": 9,
+        "count": 1
+      },
+      {
+        "label": "NVIDIA",
+        "value": 12,
+        "count": 1
+      },
+      {
+        "label": "Beats",
+        "value": 6,
+        "count": 2
+      },
+      {
+        "label": "Edifier",
+        "value": 8,
+        "count": 1
+      },
+      {
+        "label": "Apple",
+        "value": 1,
+        "count": 12
+      },
+      {
+        "label": "Lenovo",
+        "value": 5,
+        "count": 1
+      },
+      {
+        "label": "ASUS",
+        "value": 2,
+        "count": 1
+      },
+      {
+        "label": "Dell",
+        "value": 3,
+        "count": 1
+      },
+      {
+        "label": "Samsung",
+        "value": 11,
+        "count": 2
+      },
+      {
+        "label": "Logitech",
+        "value": 10,
+        "count": 1
+      },
+      {
+        "label": "Sony",
+        "value": 15,
+        "count": 1
+      },
+      {
+        "label": "Huawei",
+        "value": 4,
+        "count": 1
+      }
+    ],
+    "colors": [
+      {
+        "label": "Gold",
+        "value": 9,
+        "count": 1
+      },
+      {
+        "label": "Silver",
+        "value": 1,
+        "count": 7
+      },
+      {
+        "label": "Space Grey",
+        "value": 2,
+        "count": 4
+      },
+      {
+        "label": "Black",
+        "value": 5,
+        "count": 6
+      },
+      {
+        "label": "White",
+        "value": 7,
+        "count": 4
+      },
+      {
+        "label": "Blue",
+        "value": 3,
+        "count": 2
+      },
+      {
+        "label": "Grey",
+        "value": 4,
+        "count": 1
+      },
+      {
+        "label": "Yellow",
+        "value": 6,
+        "count": 1
+      },
+      {
+        "label": "Graphite",
+        "value": 8,
+        "count": 2
+      }
+    ],
+    "inStock": [
+      {
+        "label": "In Stock",
+        "value": 1,
+        "count": 26
+      },
+      {
+        "label": "Out of Stock",
+        "value": 0,
+        "count": 2
+      }
+    ],
+    "minPrice": 1900,
+    "maxPrice": 189990
+  }
+}

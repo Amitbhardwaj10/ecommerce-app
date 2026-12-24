@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useLayoutEffect, useState } from "react";
 import Navbar from "../Navbar";
 import Footer from "../Footer";
 import Sidebar from "../Sidebar";
@@ -10,6 +10,11 @@ function Layout() {
 	const { show } = useSelector((state) => state.toast);
 	const [isSidebarVisible, setIsSidebarVisible] = useState(false);
 	const location = useLocation();
+
+	useLayoutEffect(() => {
+		window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+	}, [location.pathname]);
+
 	const hideFooterRoutes = [
 		"/checkout/cart",
 		"/checkout/payment",
@@ -41,20 +46,22 @@ function Layout() {
 	return (
 		<>
 			{show && <Toast />}
-			<Navbar
-				onToggleSidebar={() => setIsSidebarVisible(!isSidebarVisible)}
-				showBackButton={showBackButton}
-				pageTitle={pageTitle}
-			/>
+			<div className={location.pathname === "/wishlist" ? "wishlist-viewport" : "contents"}>
+				<Navbar
+					onToggleSidebar={() => setIsSidebarVisible(!isSidebarVisible)}
+					showBackButton={showBackButton}
+					pageTitle={pageTitle}
+				/>
 
-			<Sidebar
-				isVisible={isSidebarVisible}
-				setIsVisible={setIsSidebarVisible}
-			/>
+				<Sidebar
+					isVisible={isSidebarVisible}
+					setIsVisible={setIsSidebarVisible}
+				/>
 
-			<main className="max-w-[1680px] mx-auto">
-				<Outlet />
-			</main>
+				<main className="max-w-[1680px] mx-auto">
+					<Outlet />
+				</main>
+			</div>
 
 			{!hideFooterRoutes.includes(location.pathname) && <Footer />}
 		</>

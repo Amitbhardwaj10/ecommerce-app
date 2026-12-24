@@ -499,6 +499,9 @@ input::placeholder,textarea::placeholder { color: #96969e; }
 }
 
 .commerce-page { min-height:calc(100vh - 150px); padding-bottom:72px; }
+.wishlist-viewport { display:flex; flex-direction:column; min-height:100dvh; }
+.wishlist-viewport > main { display:flex; flex:1; width:100%; }
+.wishlist-viewport .commerce-page { width:100%; min-height:0; margin-block:0; }
 .empty-cart,.empty-wishlist { display:flex; flex-direction:column; justify-content:center; align-items:center; }
 .cart-invitation { text-align:center; }
 .cart-invitation img { width:min(72vw,300px); margin:0 auto 16px; }

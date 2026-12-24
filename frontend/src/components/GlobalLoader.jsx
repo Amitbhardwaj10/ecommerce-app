@@ -1,5 +1,5 @@
-import React from "react";
 import { useSelector } from "react-redux";
+import "./Loading.css";
 
 const GlobalLoader = () => {
 	const isLoading = useSelector((state) => state.loading.isLoading);
@@ -9,8 +9,9 @@ const GlobalLoader = () => {
 	}
 
 	return (
-		<div className="z-[100] p-1.5 w-9 h-9 rounded-full shadow-md bg-white fixed pointer-events-none top-1/2 left-1/2" aria-label="Loading">
-			<div className="w-full h-full border-2 border-s-[var(--color-primary)] border-t-[var(--color-primary)] border-white animate-spin rounded-full"></div>
+		<div className="store-loading" role="status">
+			<span className="store-loading-mark" aria-hidden="true">TS</span>
+			<span className="sr-only">Loading</span>
 		</div>
 	);
 };

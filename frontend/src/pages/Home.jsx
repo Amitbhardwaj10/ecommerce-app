@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import catalog from "../assets/catalog-snapshot.json";
 import { api } from "../api/api";
 import ProductCard from "../components/ProductCard";
 import useCategories from "../hooks/useCategories";
@@ -41,7 +42,7 @@ const slides = [
 ];
 
 export default function Home() {
-	const [products, setProducts] = useState([]);
+	const [products, setProducts] = useState(import.meta.env.PROD ? catalog.products : []);
 	const [activeSlide, setActiveSlide] = useState(0);
 	const { categories } = useCategories();
 	const navigate = useNavigate();
@@ -51,10 +52,9 @@ export default function Home() {
 		const fetchProducts = async () => {
 			try {
 				const res = await api.get("/products");
-				setProducts(Array.isArray(res.data) ? res.data : []);
+				if (Array.isArray(res.data)) setProducts(res.data);
 			} catch (err) {
 				console.error("Error fetching trending products:", err);
-				setProducts([]);
 			}
 		};
 		fetchProducts();

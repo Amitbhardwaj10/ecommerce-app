@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import catalog from "../assets/catalog-snapshot.json";
 import { api } from "../api/api";
 import ProductCard from "../components/ProductCard";
 import { useDispatch, useSelector } from "react-redux";
@@ -13,8 +14,20 @@ import {
 import { useSearchParams } from "react-router-dom";
 import { HiOutlineAdjustmentsHorizontal } from "react-icons/hi2";
 
+function filterSnapshot(filters) {
+	if (!import.meta.env.PROD) return [];
+	const { categories, brands, colors, inStock, price } = filters;
+	return catalog.products.filter(product =>
+		(!categories.length || categories.includes(product.categoryName))
+		&& (!brands.length || brands.includes(product.brand))
+		&& (!colors.length || colors.includes(product.color))
+		&& (!inStock.length || inStock.includes(product.inStock ? "1" : "0"))
+		&& (price.length !== 2 || (product.price >= Math.min(...price) && product.price <= Math.max(...price)))
+	);
+}
+
 function Products() {
-	const [filterOptions, setFilterOptions] = useState(null);
+	const [filterOptions, setFilterOptions] = useState(import.meta.env.PROD ? catalog.filters : null);
 	const [filterRetry, setFilterRetry] = useState(0);
 	const [filterError, setFilterError] = useState(false);
 	const [retry, setRetry] = useState(0);
@@ -109,7 +122,9 @@ function Products() {
 				params.price = `${selectedFilters.price[0]},${selectedFilters.price[1]}`;
 			}
 
-			setProductStatus("loading");
+			const preview = filterSnapshot(selectedFilters);
+			setProducts(preview);
+			setProductStatus(preview.length ? "preview" : "loading");
 			try {
 				const { data } = await api.get("/products", { params, signal: controller.signal });
 				if (controller.signal.aborted) return;
@@ -117,7 +132,7 @@ function Products() {
 				setProducts(data);
 				setProductStatus("ready");
 			} catch {
-				if (!controller.signal.aborted) setProductStatus("error");
+				if (!controller.signal.aborted) setProductStatus(preview.length ? "offline" : "error");
 			}
 		};
 
@@ -153,7 +168,9 @@ function Products() {
 					<div role="status" className="product-grid">
 						<span className="sr-only">Loading products…</span>
 						{Array.from({ length: 6 }, (_, i) => (
-							<div key={i} aria-hidden="true" className="aspect-square rounded-xl bg-zinc-100 motion-safe:animate-pulse" />
+							<div key={i} aria-hidden="true" className="catalog-skeleton">
+								<span /><span /><span />
+							</div>
 						))}
 					</div>
 				) : productStatus === "error" ? (
@@ -163,6 +180,12 @@ function Products() {
 					</div>
 				) : (
 					<section className="min-w-0">
+						{productStatus === "offline" && (
+							<p className="mb-4 text-sm" role="status">
+								Showing the saved catalog. Prices and stock may have changed.{" "}
+								<button type="button" className="underline" onClick={() => setRetry(value => value + 1)}>Refresh</button>
+							</p>
+						)}
 						{filterError && (
 							<p className="mb-4 text-sm" role="alert">
 								Filters are unavailable.{" "}

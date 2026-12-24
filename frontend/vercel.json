@@ -1,6 +1,53 @@
 {
+  "headers": [
+    {
+      "source": "/api/v1/products",
+      "headers": [
+        {
+          "key": "x-vercel-enable-rewrite-caching",
+          "value": "1"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "public, max-age=120, stale-while-revalidate=600"
+        }
+      ]
+    },
+    {
+      "source": "/api/v1/products/filters",
+      "headers": [
+        {
+          "key": "x-vercel-enable-rewrite-caching",
+          "value": "1"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "public, max-age=120, stale-while-revalidate=600"
+        }
+      ]
+    },
+    {
+      "source": "/api/v1/categories",
+      "headers": [
+        {
+          "key": "x-vercel-enable-rewrite-caching",
+          "value": "1"
+        },
+        {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "public, max-age=120, stale-while-revalidate=600"
+        }
+      ]
+    }
+  ],
   "rewrites": [
-    { "source": "/api/v1/:path*", "destination": "https://techstore-tesj.onrender.com/api/v1/:path*" },
-    { "source": "/(.*)", "destination": "/" }
+    {
+      "source": "/api/v1/:path*",
+      "destination": "https://techstore-tesj.onrender.com/api/v1/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/"
+    }
   ]
 }
