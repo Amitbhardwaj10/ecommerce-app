@@ -1,8 +1,4 @@
 spring:
-  sql:
-    init:
-      mode: always
-      schema-locations: classpath:production-upgrade.sql
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: ${DB_URL}
@@ -13,7 +9,7 @@ spring:
     show-sql: false
     open-in-view: false
     hibernate:
-      ddl-auto: validate
+      ddl-auto: ${DB_SCHEMA_MODE:validate}
 
 server:
   port: ${PORT:8080}

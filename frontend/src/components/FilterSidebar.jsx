@@ -12,7 +12,7 @@ import AvailabilityFilter from "./subComponents/AvailabilityFilter";
 
 const FilterSidebar = ({ filterOptions, onClose }) => {
 	const dispatch = useDispatch();
-	const { categories, brands, colors, minPrice, maxPrice } =
+	const { categories, brands, colors, inStock, minPrice, maxPrice } =
 		filterOptions || {};
 	const { selected } = useSelector((state) => state.filters);
 
@@ -68,13 +68,16 @@ const FilterSidebar = ({ filterOptions, onClose }) => {
 						onToggle={(value) => handleToggle("colors", value)}
 					/>
 				)}
-				{minPrice && maxPrice && (
+				{minPrice != null && maxPrice > minPrice && (
 					<PriceRangeFilter min={minPrice} max={maxPrice} />
 				)}
-				<AvailabilityFilter
-					selected={selected.inStock}
-					onToggle={(value) => handleToggle("inStock", value)}
-				/>
+				{inStock?.length > 0 && (
+					<AvailabilityFilter
+						options={inStock}
+						selected={selected.inStock}
+						onToggle={(value) => handleToggle("inStock", value)}
+					/>
+				)}
 			</div>
 		</div>
 	);

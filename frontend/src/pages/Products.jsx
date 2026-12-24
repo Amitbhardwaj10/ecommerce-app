@@ -2,10 +2,6 @@ import React, { useEffect, useState } from "react";
 import { api } from "../api/api";
 import ProductCard from "../components/ProductCard";
 import { useDispatch, useSelector } from "react-redux";
-import {
-	startLoading,
-	stopLoading,
-} from "../store/features/loading/loadingSlice";
 import FilterSidebar from "../components/FilterSidebar";
 import {
 	setBrand,
@@ -18,7 +14,11 @@ import { useSearchParams } from "react-router-dom";
 import { HiOutlineAdjustmentsHorizontal } from "react-icons/hi2";
 
 function Products() {
-	const [filterOptions, setFilterOptions] = useState({});
+	const [filterOptions, setFilterOptions] = useState(null);
+	const [filterRetry, setFilterRetry] = useState(0);
+	const [filterError, setFilterError] = useState(false);
+	const [retry, setRetry] = useState(0);
+	const [productStatus, setProductStatus] = useState("loading");
 	const [products, setProducts] = useState([]);
 	const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
 	const dispatch = useDispatch();
@@ -57,16 +57,17 @@ function Products() {
 		}
 	}, [filtersInitialized, searchParams, dispatch]);
 	useEffect(() => {
-		const fetchFilterOptions = async () => {
-			try {
-				const res = await api.get("/products/filters");
-				setFilterOptions(res.data);
-			} catch (err) {
-				console.error("Error fetching filter options:", err);
-			}
-		};
-		fetchFilterOptions();
-	}, []);
+		const controller = new AbortController();
+		setFilterError(false);
+		api.get("/products/filters", { signal: controller.signal })
+			.then(({ data }) => {
+				if (!controller.signal.aborted) setFilterOptions(data ?? {});
+			})
+			.catch(() => {
+				if (!controller.signal.aborted) setFilterError(true);
+			});
+		return () => controller.abort();
+	}, [filterRetry]);
 	useEffect(() => {
 		if (!filtersInitialized) return;
 		const params = {};
@@ -89,6 +90,7 @@ function Products() {
 	}, [selectedFilters, setSearchParams, filtersInitialized]);
 	useEffect(() => {
 		if (!filtersInitialized) return;
+		const controller = new AbortController();
 		const fetchFilteredProducts = async () => {
 			const params = {};
 			if (selectedFilters.categories.length)
@@ -107,20 +109,25 @@ function Products() {
 				params.price = `${selectedFilters.price[0]},${selectedFilters.price[1]}`;
 			}
 
-			dispatch(startLoading());
+			setProductStatus("loading");
 			try {
-				const res = await api.get("/products", { params });
-				setProducts(Array.isArray(res.data) ? res.data : []);
-			} catch (error) {
-				console.error("Error fetching products:", error);
-				setProducts([]);
-			} finally {
-				dispatch(stopLoading());
+				const { data } = await api.get("/products", { params, signal: controller.signal });
+				if (controller.signal.aborted) return;
+				if (!Array.isArray(data)) throw new Error("Invalid catalog response");
+				setProducts(data);
+				setProductStatus("ready");
+			} catch {
+				if (!controller.signal.aborted) setProductStatus("error");
 			}
 		};
 
 		fetchFilteredProducts();
-	}, [selectedFilters, dispatch, filtersInitialized]);
+		return () => controller.abort();
+	}, [selectedFilters, filtersInitialized, retry]);
+
+	const hasFilters = ["categories", "brands", "colors"].some(key => Array.isArray(filterOptions?.[key]) && filterOptions[key].length > 0)
+		|| (filterOptions?.minPrice != null && filterOptions.maxPrice > filterOptions.minPrice);
+	const showFilters = hasFilters && (productStatus === "ready" || isMobileFiltersOpen || products.length > 0);
 
 	return (
 		<div className="page-wrap">
@@ -130,40 +137,62 @@ function Products() {
 					<h1 className="page-heading">Gear for the way you work and play.</h1>
 					<p className="page-lede">Thoughtfully selected tech, made to fit into everyday life.</p>
 				</div>
-				<button className="button-outline md:hidden" aria-expanded={isMobileFiltersOpen} aria-controls="products-filter-panel" onClick={() => setIsMobileFiltersOpen(true)}>
+				{showFilters && <button className="button-outline md:hidden" aria-expanded={isMobileFiltersOpen} aria-controls="products-filter-panel" onClick={() => setIsMobileFiltersOpen(true)}>
 					<HiOutlineAdjustmentsHorizontal className="w-5 h-5" /> Filters
-				</button>
+				</button>}
 			</div>
-			<div className="grid md:grid-cols-[235px_minmax(0,1fr)] gap-8 items-start">
-				<button type="button" className={`products-filter-backdrop ${isMobileFiltersOpen ? "is-open" : ""}`} aria-label="Close filters" onClick={() => setIsMobileFiltersOpen(false)} />
-				<aside id="products-filter-panel" className={`filter-panel products-filter-panel ${isMobileFiltersOpen ? "is-open" : ""}`} aria-label="Product filters">
-					<FilterSidebar filterOptions={filterOptions} onClose={() => setIsMobileFiltersOpen(false)} />
-					<button className="button-primary products-filter-apply" onClick={() => setIsMobileFiltersOpen(false)}>Show {products.length} {products.length === 1 ? "item" : "items"}</button>
-				</aside>
-				<section className="min-w-0">
-					<div className="flex justify-between items-center border-b border-[var(--color-border)] pb-4 mb-5">
-						<div className="collection-count"><strong>{products.length}</strong> {products.length === 1 ? "item" : "items"}</div>
+			<div className={showFilters ? "grid md:grid-cols-[235px_minmax(0,1fr)] gap-8 items-start" : ""}>
+				{showFilters && <>
+					<button type="button" className={`products-filter-backdrop ${isMobileFiltersOpen ? "is-open" : ""}`} aria-label="Close filters" onClick={() => setIsMobileFiltersOpen(false)} />
+					<aside id="products-filter-panel" className={`filter-panel products-filter-panel ${isMobileFiltersOpen ? "is-open" : ""}`} aria-label="Product filters">
+						<FilterSidebar filterOptions={filterOptions} onClose={() => setIsMobileFiltersOpen(false)} />
+						<button className="button-primary products-filter-apply" onClick={() => setIsMobileFiltersOpen(false)}>{productStatus === "ready" ? `Show ${products.length} ${products.length === 1 ? "item" : "items"}` : "Done"}</button>
+					</aside>
+				</>}
+				{productStatus === "loading" ? (
+					<div role="status" className="product-grid">
+						<span className="sr-only">Loading products…</span>
+						{Array.from({ length: 6 }, (_, i) => (
+							<div key={i} aria-hidden="true" className="aspect-square rounded-xl bg-zinc-100 motion-safe:animate-pulse" />
+						))}
 					</div>
-					<div className="product-grid">
-						{products.map((product) => <ProductCard key={product.productId} {...product} />)}
+				) : productStatus === "error" ? (
+					<div className="empty-state" role="alert">
+						<h2>Couldn’t load products</h2>
+						<button className="button-primary mt-4" onClick={() => { setRetry(value => value + 1); if (filterError) setFilterRetry(value => value + 1); }}>Try again</button>
 					</div>
-					{products.length === 0 && (
-						<div className="empty-state">
-							<div className="empty-state-art">
-								<svg viewBox="0 0 180 140" role="img" aria-label="Magnifying glass over an empty product box">
-									<rect x="20" y="14" width="140" height="112" rx="28" fill="#f5f5f7" />
-									<path d="M52 49h58v42H52z" fill="#ffffff" stroke="#cfcfd4" strokeWidth="2" />
-									<path d="M52 60h58M81 49v42" fill="none" stroke="#cfcfd4" strokeWidth="2" />
-									<circle cx="111" cy="82" r="19" fill="#f8f6ee" stroke="#111113" strokeWidth="4" />
-									<path d="m125 96 12 12" stroke="#111113" strokeWidth="5" strokeLinecap="round" />
-									<path d="M66 105h30" stroke="#96969e" strokeWidth="3" strokeLinecap="round" />
-								</svg>
-							</div>
-							<h2>No products found</h2>
-							<p>Try clearing a filter or choosing different options.</p>
+				) : (
+					<section className="min-w-0">
+						{filterError && (
+							<p className="mb-4 text-sm" role="alert">
+								Filters are unavailable.{" "}
+								<button className="underline" onClick={() => setFilterRetry(value => value + 1)}>Retry filters</button>
+							</p>
+						)}
+						<div className="flex justify-between items-center border-b border-[var(--color-border)] pb-4 mb-5">
+							<div className="collection-count"><strong>{products.length}</strong> {products.length === 1 ? "item" : "items"}</div>
 						</div>
-					)}
-				</section>
+						<div className="product-grid">
+							{products.map((product) => <ProductCard key={product.productId} {...product} />)}
+						</div>
+						{products.length === 0 && (
+							<div className="empty-state">
+								<div className="empty-state-art">
+									<svg viewBox="0 0 180 140" role="img" aria-label="Magnifying glass over an empty product box">
+										<rect x="20" y="14" width="140" height="112" rx="28" fill="#f5f5f7" />
+										<path d="M52 49h58v42H52z" fill="#ffffff" stroke="#cfcfd4" strokeWidth="2" />
+										<path d="M52 60h58M81 49v42" fill="none" stroke="#cfcfd4" strokeWidth="2" />
+										<circle cx="111" cy="82" r="19" fill="#f8f6ee" stroke="#111113" strokeWidth="4" />
+										<path d="m125 96 12 12" stroke="#111113" strokeWidth="5" strokeLinecap="round" />
+										<path d="M66 105h30" stroke="#96969e" strokeWidth="3" strokeLinecap="round" />
+									</svg>
+								</div>
+								<h2>No products found</h2>
+								{showFilters && <p>Try clearing a filter or choosing different options.</p>}
+							</div>
+						)}
+					</section>
+				)}
 			</div>
 		</div>
 	);

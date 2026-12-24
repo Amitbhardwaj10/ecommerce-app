@@ -1,3 +1,6 @@
 {
-	"rewrites": [{ "source": "/(.*)", "destination": "/" }]
+  "rewrites": [
+    { "source": "/api/v1/:path*", "destination": "https://techstore-tesj.onrender.com/api/v1/:path*" },
+    { "source": "/(.*)", "destination": "/" }
+  ]
 }
