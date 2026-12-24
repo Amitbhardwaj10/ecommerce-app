@@ -120,7 +120,7 @@ export default function Sidebar({ isVisible, setIsVisible }) {
             </details>
           ) : (
             <>
-              <Link to="/auth/login" onClick={closeMenu}>Log in</Link>
+              <Link to="/auth/login" onClick={closeMenu}>Sign in</Link>
               <Link to="/auth/signup" onClick={closeMenu}>Create account <LuArrowUpRight /></Link>
             </>
           )}

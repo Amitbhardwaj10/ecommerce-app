@@ -20,6 +20,10 @@
 .catalog-skeleton > span:first-child { aspect-ratio:1.08; border-radius:14px; }
 .catalog-skeleton > span:nth-child(2) { width:75%; height:11px; }
 .catalog-skeleton > span:last-child { width:36%; height:10px; }
+.product-detail-skeleton { align-content:start; gap:16px; padding-block:24px; }
+.product-detail-skeleton > span:first-child { width:85%; height:36px; aspect-ratio:auto; }
+.product-detail-skeleton > span:nth-child(2) { width:30%; height:24px; }
+.product-detail-skeleton > span:last-child { width:95%; height:72px; }
 @media(prefers-reduced-motion:no-preference) {
   .store-loading::before { animation:loading-orbit 950ms linear infinite; }
   @keyframes loading-orbit { to { transform:rotate(360deg); } }
