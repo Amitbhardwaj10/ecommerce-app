@@ -1,0 +1,38 @@
+.home-audio-edit {
+  display:grid;
+  grid-template-columns:minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items:center;
+  gap:24px;
+  padding:clamp(24px, 5vw, 72px);
+  border-radius:22px;
+  background:radial-gradient(ellipse at 80% 25%, #393d43, #17181b 65%);
+  color:white;
+}
+.home-audio-edit h2 {
+  font-size:clamp(36px, 6vw, 76px);
+  font-weight:750;
+  line-height:1;
+  letter-spacing:-.065em;
+}
+.home-audio-edit p { margin:16px 0 24px; max-width:38ch; color:#dddde0; }
+.home-audio-edit img { width:min(100%, 420px); height:auto; justify-self:center; }
+.home-audio-links { display:flex; gap:8px; flex-wrap:wrap; }
+.home-audio-links button { color:white; border-color:#ffffff55; }
+.home-audio-links button:hover { background:#c6f65d; color:#111113; border-color:#c6f65d; }
+.home-departments {
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap:10px;
+}
+.home-departments button {
+  width:100%; min-height:56px; padding:10px 16px; display:flex;
+  align-items:center; justify-content:space-between; gap:10px; text-align:left;
+  border:1px solid var(--color-border); border-radius:12px; font-size:14px; font-weight:600;
+}
+.home-departments button:hover { background:var(--color-secondary); }
+.home-departments svg { flex:none; width:16px; height:16px; }
+@media (max-width:640px) {
+  .home-audio-edit { grid-template-columns:1fr; }
+  .home-audio-edit img { width:min(70%, 240px); }
+  .home-departments { grid-template-columns:repeat(2, minmax(0,1fr)); }
+}

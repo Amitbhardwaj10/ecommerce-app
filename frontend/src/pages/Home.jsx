@@ -5,7 +5,7 @@ import ProductCard from "../components/ProductCard";
 import useCategories from "../hooks/useCategories";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { setBrand, setCategory } from "../store/features/filters/filterSlice";
+import { clearFilters, setBrand, setCategory } from "../store/features/filters/filterSlice";
 import {
 	HiArrowUpRight,
 	HiArrowLeft,
@@ -17,6 +17,7 @@ import graphics from "../assets/hero-gpu.png";
 import phones from "../assets/hero-phone.png";
 import { getGearImage, useGearImageFallback } from "../utils/gearImages";
 import "./HomeHero.css";
+import "./HomeSections.css";
 
 const slides = [
 	{
@@ -60,6 +61,16 @@ export default function Home() {
 		fetchProducts();
 	}, []);
 
+	const audioCategories = ["Headphones", "Earbuds", "Speakers"].filter(name =>
+		categories.some(category => (category.category || category.name) === name)
+	);
+	const featuredProducts = [...new Map(products.map(product => [product.categoryName || product.productId, product])).values()].slice(0, 4);
+	const openCatalog = (filter) => {
+		dispatch(clearFilters());
+		if (filter) dispatch(filter);
+		navigate("/products");
+	};
+
 	const slide = slides[activeSlide];
 	const changeSlide = (step) => setActiveSlide(index => (index + step + slides.length) % slides.length);
 
@@ -70,10 +81,7 @@ export default function Home() {
 					<div className="sound-copy" aria-live="polite">
 						<h1>{slide.title}<br />{slide.lead}<span>{slide.accent}<br />{slide.end}</span></h1>
 						<p>{slide.desc}</p>
-						<button type="button" onClick={() => {
-							dispatch(setCategory([slide.category]));
-							navigate("/products");
-						}}>
+						<button type="button" onClick={() => openCatalog(setCategory([slide.category]))}>
 
 							<span>Shop {slide.category === "Computer Components" ? "PC parts" : slide.category.toLowerCase()}</span>
 							<HiArrowUpRight aria-hidden="true" />
@@ -87,8 +95,77 @@ export default function Home() {
 					</div>
 				</div>
 			</section>
-			<section id="explore-categories" className="home-section page-wrap"><div className="section-intro"><div><div className="eyebrow">Browse by interest</div><h2 className="page-heading">Find your corner.</h2></div><p className="page-lede">A thoughtful edit of everyday essentials and enduring favorites.</p></div><div className="category-editorial-grid">{categories.slice(0,3).map((cat,idx)=>{const categoryName=cat.category||cat.name;const isAudioCategory=/headphone|headset|audio|earbud|speaker/i.test(categoryName);const image=isAudioCategory?getGearImage(categoryName):cat.products?.[0]?.image||products.find(p=>p.category===categoryName)?.image||products[idx]?.image||getGearImage(categoryName);return <button key={cat.id ?? idx} className={`category-editorial category-editorial-${idx+1}`} onClick={()=>{dispatch(setCategory([categoryName]));navigate("/products");}}><img src={image} alt={categoryName} onError={(event)=>useGearImageFallback(event,categoryName)}/><span className="category-number">0{idx+1} / CATEGORY</span><span className="category-title">{categoryName}</span><span className="category-subtitle">{cat.products?.[0]?.title||"Explore the edit"}</span><span className="category-arrow" aria-hidden="true">↗</span></button>})}</div></section>
-			<section className="home-section page-wrap"><div className="section-intro"><div><div className="eyebrow">Worth a closer look</div><h2 className="page-heading">Popular right now.</h2></div><button className="button-outline" onClick={()=>navigate("/products")}>View all products ↗</button></div><div className="product-grid">{products.slice(0,4).map(product=><ProductCard key={product.productId} {...product}/>)}</div></section>
+			{categories.length > 0 && (
+				<section id="explore-categories" className="home-section page-wrap" aria-labelledby="featured-categories">
+					<div className="section-intro">
+						<h2 id="featured-categories" className="page-heading">Explore categories</h2>
+					</div>
+					<div className="category-editorial-grid">
+						{categories.slice(0, 3).map(category => {
+							const name = category.category || category.name;
+							const preview = products.find(product => product.categoryName === name);
+							return (
+								<button key={category.id ?? name} type="button" className="category-editorial" onClick={() => openCatalog(setCategory([name]))}>
+									<img src={preview?.image || getGearImage(name)} alt="" loading="lazy" onError={event => useGearImageFallback(event, name)} />
+									<span className="category-title">{name}</span>
+									<span className="category-arrow" aria-hidden="true">↗</span>
+								</button>
+							);
+						})}
+					</div>
+				</section>
+			)}
+
+			{featuredProducts.length > 0 && (
+				<section className="home-section page-wrap" aria-labelledby="featured-products">
+					<div className="section-intro">
+						<h2 id="featured-products" className="page-heading">Featured gear</h2>
+						<button type="button" className="button-outline" onClick={() => openCatalog()}>View all products <HiArrowUpRight aria-hidden="true" /></button>
+					</div>
+					<div className="product-grid">
+						{featuredProducts.map(product => <ProductCard key={product.productId} {...product} />)}
+					</div>
+				</section>
+			)}
+
+			{audioCategories.length > 0 && (
+				<section className="home-section page-wrap" aria-labelledby="audio-edit">
+					<div className="home-audio-edit">
+						<div>
+							<h2 id="audio-edit">Find your sound.</h2>
+							<p>Headphones for the commute, earbuds for the go, and speakers for your space.</p>
+							<div className="home-audio-links">
+								{audioCategories.map(name => (
+									<button key={name} type="button" className="button-outline" onClick={() => openCatalog(setCategory([name]))}>
+										{name} <HiArrowUpRight aria-hidden="true" />
+									</button>
+								))}
+							</div>
+						</div>
+						<img src={audio} alt="" loading="lazy" width="420" height="420" />
+					</div>
+				</section>
+			)}
+
+			{categories.length > 3 && (
+				<section className="home-section page-wrap" aria-labelledby="shop-categories">
+					<div className="section-intro">
+						<h2 id="shop-categories" className="page-heading">All departments</h2>
+					</div>
+					<ul className="home-departments">
+						{categories.map(category => {
+							const name = category.category || category.name;
+							return (
+								<li key={category.id ?? name}>
+									<button type="button" onClick={() => openCatalog(setCategory([name]))}>
+										{name} <HiArrowUpRight aria-hidden="true" />
+									</button>
+								</li>
+							);
+						})}
+					</ul>
+				</section>
+			)}
 			{brands.length > 0 && <section className="brand-strip">
 				<div className="brand-strip-heading">
 					<div className="eyebrow">The makers behind the gear</div>
@@ -96,10 +173,7 @@ export default function Home() {
 				</div>
 				<div className="brand-list">
 					{brands.map((brand) => (
-							<button key={brand} type="button" onClick={() => {
-								dispatch(setBrand([brand]));
-								navigate("/products");
-							}}>
+							<button key={brand} type="button" onClick={() => openCatalog(setBrand([brand]))}>
 								{brand}
 							</button>
 						))}
